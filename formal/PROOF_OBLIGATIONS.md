@@ -2,7 +2,7 @@
 
 This document states what a verified implementation of Proof-Carrying Actions should prove.
 
-A Lean 4 model in [lean/](lean/README.md) now checks obligations P1 to P7 for the pure decision core over parsed, canonicalized values. The model, its trust-boundary note and a generated-case comparison against the Python reference are in `formal/lean/`. The Rust, Python and JavaScript implementations are tested against the same vectors. The full system remains unproven: parsing, validation, canonical encoding, SHA-256, file IO, the ledger, signatures, CLI and host behavior are trusted or tested only.
+A Lean 4 model in [lean/](lean/README.md) now checks obligations P1 to P7 for the pure decision core over parsed, canonicalized values. A second Lean model checks obligation P8 for the receipt-chain structure under a structural hash abstraction. The models, their trust-boundary note and a generated-case comparison against the Python reference are in `formal/lean/`. The Rust, Python and JavaScript implementations are tested against the same vectors. The full system remains unproven: parsing, validation, canonical encoding, real SHA-256, file IO, signatures, CLI and host behavior are trusted or tested only.
 
 ## Model
 
@@ -84,7 +84,7 @@ Any implementation of version 1 returns the same `effect`, `rule` and `matched_r
 Several limits are real today:
 
 1. **The code is not only the pure core.** JSON parsing, validation, canonical encoding, SHA-256, file IO, signatures and the CLI are outside the pure decision function. Proving `decide` alone leaves those boundaries trusted.
-2. **Proof engineering effort is large.** Conditions, field lookup, nested `not`, precedence and provenance are modeled and checked for P1 to P7. Receipt chain rules P8 and cross-language conformance P9 still need their own models or verified implementations.
+2. **Proof engineering effort is large.** Conditions, field lookup, nested `not`, precedence and provenance are modeled and checked for P1 to P7. The receipt-chain structure is modeled and checked for P8 under a structural hash abstraction. Cross-language conformance P9 still relies on vectors and tests.
 3. **The runtime is large.** The Lean kernel, the Rust toolchain, the operating system and the hardware are trusted. A proof about the model does not prove the compiled binary.
 
 ## Suggested path

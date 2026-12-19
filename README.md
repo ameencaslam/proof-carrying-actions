@@ -21,12 +21,13 @@ agent action + host context
 
 ## Status
 
-- **Version:** 1.0.0.
+- **Version:** 1.1.0.
 - **Primary implementation:** a Rust crate and CLI in the repository root (`src/`). It uses a small dependency set (`serde_json`, `sha2` and `ed25519-dalek`) and builds a single small binary with no runtime service.
 - **Reference implementations:** Python 3.9+ (standard library only) and Node.js 20+ (no dependencies) under `pca/` and `implementations/javascript/`.
 - **Conformance:** Rust, Python and JavaScript pass the same 44 decision vectors, including full expected decisions with digests, 4 canonical JSON digest samples and the signed-record vectors.
 - **Signed records:** signed checkpoints, signed approvals, ledger verification and their CLI commands are implemented in all three languages.
-- **Formal proof:** a Lean 4 model checks obligations P1 to P7 for the pure decision core over parsed, canonicalized values. The full system is not proven. Receipt-chain rules P8 and cross-language conformance P9 are covered by tests and vectors. See [formal/lean/README.md](formal/lean/README.md) and [formal/PROOF_OBLIGATIONS.md](formal/PROOF_OBLIGATIONS.md).
+- **Host integration:** use the embeddable Rust `Policy` wrapper on hot paths, the JSON-lines `serve` command from other languages, and the starter policy in `examples/policies/desktop-agent.json`. See [docs/INTEGRATION.md](docs/INTEGRATION.md).
+- **Formal proof:** a Lean 4 model checks obligations P1 to P7 for the pure decision core over parsed, canonicalized values. The full system is not proven. Receipt-chain rules P8 and cross-language conformance P9 are covered by tests, vectors and the Lean ledger model. See [formal/lean/README.md](formal/lean/README.md) and [formal/PROOF_OBLIGATIONS.md](formal/PROOF_OBLIGATIONS.md).
 
 The name "Proof-Carrying Actions" describes the design: decisions bind to content digests, receipts form a hash chain, signed checkpoints anchor the chain, and the decision core is small enough to model and prove. The current release does not claim a proof of the full system.
 
@@ -51,7 +52,7 @@ Desktop and agent hosts need to check actions on a hot path. The Rust implementa
 - A library API that can be embedded directly in a host instead of spawning a process.
 - A native Ed25519 implementation from `ed25519-dalek` for signed checkpoints and approvals.
 
-On one Linux container, a one-shot release CLI check took about 3 ms including process start. In `serve` mode, 1500 example decisions took about 22 microseconds each. These numbers are indicative measurements, not a guarantee on other hardware.
+On one Linux container, a one-shot release CLI check took about 3 to 4 ms including process start. In `serve` mode, 1500 example decisions took about 25 microseconds each. These numbers are indicative measurements, not a guarantee on other hardware.
 
 ## Quick start
 
@@ -94,13 +95,14 @@ An `ask` decision also returns an `approval_request` digest. It binds the action
 ### Rust library use
 
 ```rust
-use pca::engine::decide;
+use pca::Policy;
 
-let decision = decide(&policy, &action, Some(&context))?;
+let policy = Policy::new(policy)?;
+let decision = policy.decide(&action, Some(&context))?;
 let effect = decision["effect"].as_str().unwrap();
 ```
 
-`policy`, `action` and `context` are `serde_json::Value` values. The pure `decide` function does no IO, reads no clock and loads no keys.
+`Policy::new` validates the policy once and `Policy::decide` reuses it for each action. The free function `pca::decide` validates all inputs on every call. The pure decision path does no IO, reads no clock and loads no keys. See [docs/INTEGRATION.md](docs/INTEGRATION.md) and [examples/rust_host.rs](examples/rust_host.rs) for a host example.
 
 ### Python and JavaScript implementations
 
@@ -222,7 +224,7 @@ Host-side helpers for signed checkpoints and signed approval records live in `sr
 
 ## Limits and non-guarantees
 
-- The Lean model proves P1 to P7 for the pure decision core over parsed values. The Rust, Python and JavaScript implementations, parser, canonical encoder, SHA-256, ledger, CLI, signatures and host are not covered by that proof. Bugs may still exist.
+- The Lean model proves P1 to P7 for the pure decision core over parsed values. A separate Lean ledger model proves the P8 chain structure under a structural hash abstraction. The Rust, Python and JavaScript implementations, parser, canonical encoder, real SHA-256, CLI, signatures and host are not covered by those proofs. Bugs may still exist.
 - The adapter and host are trusted. PCA cannot stop a caller from lying in the action or context it supplies.
 - The policy is only as good as its rules. A permissive policy can allow unsafe actions.
 - Key management, authentication, authorization, clock reads and replay storage remain host responsibilities. The signed helpers take explicit keys, time and caller-owned consumed/authorization hooks.
@@ -239,12 +241,14 @@ See [SECURITY.md](SECURITY.md) for reporting bugs.
 
 ```text
 Cargo.toml, src/        Primary Rust crate and CLI
+docs/INTEGRATION.md     Host integration guide
 implementations/        JavaScript implementation and language notes
 pca/, pyproject.toml    Python reference package and CLI
 spec/v1.md              Normative version 1 specification
 spec/conformance/       Portable decision, canonical and signed-record vectors
-formal/                 Proof obligations, Lean model and trust-boundary notes
-examples/               Starter policy, actions, contexts, requests and adapter example
+formal/                 Proof obligations, Lean models and trust-boundary notes
+examples/               Policies, actions, contexts, requests, host and adapter examples
+scripts/                Cross-language conformance checks
 tests/                  Python tests and Rust integration tests
 ```
 

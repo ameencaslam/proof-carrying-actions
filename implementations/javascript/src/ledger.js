@@ -80,7 +80,11 @@ function appendReceipt(path, decision) {
     }
     throw error;
   }
-  fs.appendFileSync(path, line, "utf8");
+  const needsNewline =
+    fs.existsSync(path) &&
+    fs.statSync(path).size > 0 &&
+    fs.readFileSync(path)[fs.statSync(path).size - 1] !== 0x0a;
+  fs.appendFileSync(path, (needsNewline ? "\n" : "") + line, "utf8");
   return receipt;
 }
 

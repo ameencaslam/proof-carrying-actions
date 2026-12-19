@@ -1,6 +1,6 @@
 # Lean 4 model of the decision core
 
-This directory contains a machine-checked Lean 4 model of the pure Proof-Carrying Actions decision core. It covers obligations P1 to P7 in [../PROOF_OBLIGATIONS.md](../PROOF_OBLIGATIONS.md).
+This directory contains a machine-checked Lean 4 model of the pure Proof-Carrying Actions decision core. It covers obligations P1 to P7 in [../PROOF_OBLIGATIONS.md](../PROOF_OBLIGATIONS.md), plus a separate ledger model for obligation P8.
 
 It was checked with Lean 4.37.1 on Linux x86-64. No Mathlib or other dependency is needed. The same model is shared by the Rust, Python and JavaScript implementations through the specification and conformance vectors.
 
@@ -10,7 +10,7 @@ It was checked with Lean 4.37.1 on Linux x86-64. No Mathlib or other dependency 
 LEAN_BIN=/path/to/lean formal/lean/check.sh
 ```
 
-`check.sh` compiles `Model.lean` and then checks `Proofs.lean`. If `lean` is on PATH, `LEAN_BIN` can be omitted:
+`check.sh` compiles `Model.lean` and checks `Proofs.lean`, then compiles `Ledger.lean` and checks `LedgerProofs.lean`. If `lean` is on PATH, `LEAN_BIN` can be omitted:
 
 ```sh
 formal/lean/check.sh
@@ -45,6 +45,17 @@ All theorem names are in `Proofs.lean` inside namespace `Pca`.
 | P6 Type safety | `p6_not_inverts`, `p6_bool_int_distinct`, `p6_int_bool_distinct`, `p6_exists_null_present`, `p6_missing_ops`, `p6_missing_not_of_fails`, `p6_numeric_rejects_non_int` |
 | P7 Approval binding | `p7_ask_binding`, `p7_non_ask`, `p7_binding_injective` |
 
+## Ledger model (P8)
+
+`Ledger.lean` and `LedgerProofs.lean` model receipts, sequence numbers, previous-hash links, receipt hashes and the append guard. The receipt hash is an inductive constructor that stores `(seq, prev, decision)` structurally, so the model assumes collision resistance for real SHA-256.
+
+| Obligation | Theorems |
+| --- | --- |
+| P8 Valid chain construction | `verify_build`, `verifyFrom_buildFrom` |
+| P8 Append extends a valid chain | `append_extends_build` |
+| P8 Append refuses an invalid chain | `append_refuses_invalid` |
+| P8 Changed field is rejected | `verify_rejects_changed_decision`, `verify_rejects_changed_seq`, `verify_rejects_changed_prev`, `verify_rejects_changed_hash` |
+
 ## Compare with the Python reference
 
 `compare_with_python.py` generates deterministic random policies, actions and contexts, computes the expected decision with `pca.engine.decide`, writes Lean `#guard` checks for `effect`, `rule`, `reason` and `matched_rules`, and runs Lean with the model:
@@ -65,7 +76,7 @@ The Lean proofs cover the pure decision function over the typed model. They do n
 - **Parser and validation:** JSON decoding, schema validation, Unicode handling and rejection of invalid inputs happen before the model. The model assumes valid, already-parsed policies, actions and contexts.
 - **Canonical encoding and hashing:** canonical JSON encoding, key sorting and SHA-256 are not modeled. Digests are represented by an injective `Digest` data type. The binding theorem proves the structural rule; actual collision resistance of SHA-256 is a cryptographic assumption.
 - **Object key order:** values are assumed to be in canonical form before entering the model. Normalization of object key order is part of the trusted adapter and encoder boundary.
-- **File IO, CLI, serve loop, signatures and ledger:** reading files, writing receipts, verifying chains, signing records and running the JSON-lines interface are outside the model. Obligations P8 and P9 are covered by tests and conformance vectors, not by these Lean theorems.
+- **File IO, CLI, serve loop, signatures and real hashing:** reading files, writing receipts, signing records, running the JSON-lines interface and the SHA-256 implementation are outside the models. The ledger model proves the receipt-chain structure and single-field tamper rejection under a structural hash abstraction. Cross-language conformance P9 is covered by tests and vectors.
 - **Host behavior:** the adapter that builds the action and trusted context, the caller that obeys the decision, key management, wall-clock time and human approval are outside the model.
 
 The model proves the decision logic itself. It does not claim that the Rust crate, Python package, JavaScript implementation, CLI, file system or host deployment are verified end to end.

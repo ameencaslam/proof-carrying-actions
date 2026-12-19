@@ -56,7 +56,7 @@ test("validate, version and help", () => {
     valid: true,
     rules: 8,
   });
-  assert.equal(runCli(["version"]).stdout.trim(), "1.0.0");
+  assert.equal(runCli(["version"]).stdout.trim(), "1.1.0");
   assert.match(runCli(["--help"]).stdout, /Usage: pca-js/);
 });
 

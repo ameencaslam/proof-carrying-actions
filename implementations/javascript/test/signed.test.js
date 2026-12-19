@@ -123,6 +123,30 @@ test("checkpoint chain catches truncation and conflicting heads", () => {
   }
 });
 
+test("signed approval rejects invalid allowed skew", () => {
+  const decision = exampleDecision();
+  const seed = Buffer.alloc(32, 9);
+  const body = buildApprovalBody({
+    request: decision.approval_request,
+    approvalId: "apr-0001",
+    approverKeyId: "approver-key",
+    grantedAt: "2026-12-19T09:55:00Z",
+    expiresAt: "2026-12-19T10:15:00Z",
+  });
+  const envelope = signApproval(body, "approver-key", seed);
+  const keys = { "approver-key": encodePublicKey(publicKeyFromSeed(seed)) };
+  for (const skew of [NaN, Infinity, -1, 86401]) {
+    assert.throws(
+      () =>
+        verifySignedApproval(envelope, keys, {
+          now: "2026-12-19T10:00:00Z",
+          allowedSkewSeconds: skew,
+        }),
+      /allowed_skew_seconds/
+    );
+  }
+});
+
 test("approval binds the request, freshness and single use", () => {
   const decision = exampleDecision();
   assert.equal(decision.effect, "ask");

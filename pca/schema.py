@@ -147,14 +147,14 @@ def validate_policy(policy):
         path = f"$policy.rules[{index}]"
         _check_keys(rule, ("id", "match", "effect", "reason"), ("id", "match", "effect", "reason"), path)
         rule_id = rule["id"]
-        if not isinstance(rule_id, str) or not _RULE_ID_RE.match(rule_id):
+        if not isinstance(rule_id, str) or not _RULE_ID_RE.fullmatch(rule_id):
             _fail(f"{path}.id", "must match ^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$")
         if rule_id in seen_ids:
             _fail(f"{path}.id", f"duplicate rule id '{rule_id}'")
         seen_ids.add(rule_id)
         _check_object(rule["match"], f"{path}.match")
         for field, condition in rule["match"].items():
-            if not isinstance(field, str) or not _FIELD_RE.match(field):
+            if not isinstance(field, str) or not _FIELD_RE.fullmatch(field):
                 _fail(f"{path}.match", f"invalid field path '{field}'")
             _validate_condition(condition, f"{path}.match.{field}")
         if rule["effect"] not in EFFECTS:

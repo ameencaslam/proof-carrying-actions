@@ -107,6 +107,15 @@ class SchemaTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             validate_request(request)
 
+    def test_rejects_trailing_newline_in_rule_id_and_field_path(self):
+        for rule in [
+            {"id": "r1\n", "match": {"kind": {"eq": "x"}}, "effect": "allow", "reason": "x"},
+            {"id": "r1", "match": {"kind\n": {"eq": "x"}}, "effect": "allow", "reason": "x"},
+        ]:
+            policy = {"schema": "pca.policy.v1", "default": "allow", "rules": [rule]}
+            with self.assertRaises(ValidationError):
+                validate_policy(policy)
+
 
 if __name__ == "__main__":
     unittest.main()

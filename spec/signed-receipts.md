@@ -180,6 +180,7 @@ A verifier MUST reject the approval when:
 - `key_id` does not match `approver_key_id`;
 - the signature does not verify under a trusted approver key;
 - the approver key is not authorized for this action or environment by the host's own authorization data;
+- `allowed_skew_seconds` is not finite, is negative or is greater than 86400 seconds (one day);
 - `granted_at` is in the future beyond the allowed clock skew;
 - `expires_at` is missing, not after `granted_at`, or earlier than the host clock plus skew;
 - the approval was already consumed.

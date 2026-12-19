@@ -3,6 +3,7 @@
 use crate::canonical::canonical_string;
 use crate::engine::decide;
 use crate::ledger::{append_receipt, verify_ledger, verify_ledger_hashes};
+use crate::policy::Policy;
 use crate::schema::{validate_policy, validate_request, ERROR_SCHEMA};
 use crate::signed::{
     build_approval_body, build_checkpoint_body, decode_base64url, encode_public_key,
@@ -193,11 +194,13 @@ fn run_check(args: &[String]) -> Result<(), CliError> {
     let options = parse_options(args, &["policy", "action", "context", "ledger"], &[])?;
     let policy_path = required(&options, "policy")?;
     let action_path = required(&options, "action")?;
-    let policy = read_json_file(policy_path)?;
+    let policy =
+        Policy::new(read_json_file(policy_path)?).map_err(|error| CliError::new(error.0))?;
     let action = read_json_file(action_path)?;
     let context = load_context(&options)?;
-    let decision =
-        decide(&policy, &action, Some(&context)).map_err(|error| CliError::new(error.0))?;
+    let decision = policy
+        .decide(&action, Some(&context))
+        .map_err(|error| CliError::new(error.0))?;
     if let Some(ledger) = options.get("ledger") {
         append_receipt(ledger, &decision).map_err(|error| CliError::new(error.0))?;
     }
@@ -226,8 +229,8 @@ fn run_validate(args: &[String]) -> Result<(), CliError> {
 
 fn run_serve(args: &[String]) -> Result<(), CliError> {
     let options = parse_options(args, &["policy", "ledger"], &[])?;
-    let policy = read_json_file(required(&options, "policy")?)?;
-    validate_policy(&policy).map_err(|error| CliError::new(error.0))?;
+    let policy = Policy::new(read_json_file(required(&options, "policy")?)?)
+        .map_err(|error| CliError::new(error.0))?;
     let ledger = options.get("ledger").map(String::as_str);
     let stdin = io::stdin();
     let mut stdout = io::stdout().lock();
@@ -243,8 +246,9 @@ fn run_serve(args: &[String]) -> Result<(), CliError> {
                 .get("context")
                 .cloned()
                 .unwrap_or_else(|| Value::Object(Map::new()));
-            let decision =
-                decide(&policy, &request["action"], Some(&context)).map_err(|error| error.0)?;
+            let decision = policy
+                .decide_validated(&request["action"], &context)
+                .map_err(|error| error.0)?;
             if let Some(path) = ledger {
                 append_receipt(path, &decision).map_err(|error| error.0)?;
             }

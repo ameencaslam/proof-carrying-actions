@@ -405,9 +405,12 @@ function verifySignedApproval(
   if (
     typeof allowedSkewSeconds !== "number" ||
     !Number.isFinite(allowedSkewSeconds) ||
-    allowedSkewSeconds < 0
+    allowedSkewSeconds < 0 ||
+    allowedSkewSeconds > 86400
   ) {
-    throw new SignedRecordError("allowed_skew_seconds must be non-negative");
+    throw new SignedRecordError(
+      "allowed_skew_seconds must be a finite number between 0 and 86400"
+    );
   }
   const body = verifyEnvelope(
     envelope,

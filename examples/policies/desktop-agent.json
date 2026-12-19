@@ -1,0 +1,154 @@
+{
+  "schema": "pca.policy.v1",
+  "name": "desktop-agent",
+  "description": "Conservative starter policy for desktop and computer-use agents. Adapt action kinds and workspace roots to your host.",
+  "default": "deny",
+  "rules": [
+    {
+      "id": "deny-destructive-shell",
+      "match": {
+        "kind": "shell.exec",
+        "attributes.command": {
+          "contains_any": [
+            "rm -rf",
+            "rm -fr",
+            "mkfs",
+            "dd if=",
+            "shutdown",
+            "reboot",
+            "poweroff",
+            "diskpart",
+            "format ",
+            "bcdedit",
+            "reg delete",
+            "Remove-Item -Recurse",
+            "Stop-Process"
+          ]
+        }
+      },
+      "effect": "deny",
+      "reason": "destructive or host-disrupting shell command"
+    },
+    {
+      "id": "deny-production-shell",
+      "match": {
+        "kind": "shell.exec",
+        "context.environment": "production"
+      },
+      "effect": "deny",
+      "reason": "shell execution is denied in production"
+    },
+    {
+      "id": "ask-shell",
+      "match": {
+        "kind": "shell.exec"
+      },
+      "effect": "ask",
+      "reason": "shell command needs human approval"
+    },
+    {
+      "id": "deny-secret-read",
+      "match": {
+        "kind": "file.read",
+        "target": {
+          "contains_any": [
+            "/secrets/",
+            ".env",
+            "id_rsa",
+            ".ssh/",
+            "credentials",
+            "keychain"
+          ]
+        }
+      },
+      "effect": "deny",
+      "reason": "secret-bearing file path"
+    },
+    {
+      "id": "allow-workspace-read",
+      "match": {
+        "kind": "file.read",
+        "target": {
+          "starts_with": "/workspace/"
+        }
+      },
+      "effect": "allow",
+      "reason": "read inside the workspace"
+    },
+    {
+      "id": "allow-workspace-write",
+      "match": {
+        "kind": "file.write",
+        "target": {
+          "starts_with": "/workspace/"
+        }
+      },
+      "effect": "allow",
+      "reason": "write inside the workspace"
+    },
+    {
+      "id": "ask-file-write-outside-workspace",
+      "match": {
+        "kind": "file.write",
+        "target": {
+          "not": {
+            "starts_with": "/workspace/"
+          }
+        }
+      },
+      "effect": "ask",
+      "reason": "file write outside the workspace needs human approval"
+    },
+    {
+      "id": "deny-secret-delete",
+      "match": {
+        "kind": "file.delete",
+        "target": {
+          "contains_any": ["/secrets/", ".env", "id_rsa", ".ssh/", "credentials"]
+        }
+      },
+      "effect": "deny",
+      "reason": "delete of a secret-bearing path"
+    },
+    {
+      "id": "ask-file-delete",
+      "match": {
+        "kind": "file.delete"
+      },
+      "effect": "ask",
+      "reason": "file deletion needs human approval"
+    },
+    {
+      "id": "allow-desktop-inspect",
+      "match": {
+        "kind": "desktop.inspect"
+      },
+      "effect": "allow",
+      "reason": "desktop inspection is read-only"
+    },
+    {
+      "id": "ask-desktop-input",
+      "match": {
+        "kind": "desktop.input"
+      },
+      "effect": "ask",
+      "reason": "mouse or keyboard input needs human approval"
+    },
+    {
+      "id": "ask-process-spawn",
+      "match": {
+        "kind": "process.spawn"
+      },
+      "effect": "ask",
+      "reason": "spawning a process needs human approval"
+    },
+    {
+      "id": "ask-network",
+      "match": {
+        "kind": "network.request"
+      },
+      "effect": "ask",
+      "reason": "network request needs human approval"
+    }
+  ]
+}

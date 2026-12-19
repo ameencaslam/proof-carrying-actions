@@ -65,7 +65,14 @@ def append_receipt(path, decision):
         separators=(",", ":"),
         sort_keys=True,
     ) + "\n"
+    needs_newline = False
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        with open(path, "rb") as handle:
+            handle.seek(-1, os.SEEK_END)
+            needs_newline = handle.read(1) != b"\n"
     with open(path, "a", encoding="utf-8", newline="\n") as handle:
+        if needs_newline:
+            handle.write("\n")
         handle.write(line)
     return receipt
 
