@@ -1,6 +1,6 @@
 # Signed receipts and approval binding
 
-Status: design note for future work. Version 0.1.0 implements the hash-chained ledger and the `approval_request` digest only. It does not implement signatures, checkpoints, expiry or single-use approval records.
+Status: host-side helpers are implemented in `pca/signed.py`, with tests in `tests/test_signed.py`. The pure decision core and v0.1 decision/receipt schemas are unchanged. Key storage, clock reads, authorization data, replay storage and CLI verification remain outside the core package. The design below is the target model.
 
 This note explores how to close two gaps in the version 1 design without adding clock, key or randomness dependence to the pure decision core:
 
@@ -239,11 +239,11 @@ The approval UI and human process are outside PCA. Deployments should bind the s
 
 The pure decision core and the version 1 schemas can stay unchanged.
 
-1. Add signing helpers outside the decision core, for example a host-side module that builds canonical checkpoint and approval bodies, signs them and verifies envelopes.
-2. Keep key loading, clock reads and replay storage in a host interface with explicit time and key parameters for tests.
-3. Add a `pca` verification tool that checks receipts plus signed checkpoints given a trusted public-key map and an optional expected latest checkpoint.
-4. Add conformance-style test vectors for signed bodies and canonical signature inputs. Signatures themselves are deterministic for Ed25519, but test vectors should focus on the exact bytes signed and on rejection cases.
-5. Document that verification of receipts and approvals is only as strong as the trust boundary around keys, clock, storage and the code that checks these rules.
+1. Add signing helpers outside the decision core, for example a host-side module that builds canonical checkpoint and approval bodies, signs them and verifies envelopes. Done in `pca/signed.py`.
+2. Keep key loading, clock reads and replay storage in a host interface with explicit time and key parameters for tests. Done: the helpers take explicit keys, time and caller-owned consumed/authorization hooks.
+3. Add a `pca` verification tool that checks receipts plus signed checkpoints given a trusted public-key map and an optional expected latest checkpoint. Not implemented yet.
+4. Add conformance-style test vectors for signed bodies and canonical signature inputs. Signatures themselves are deterministic for Ed25519, but test vectors should focus on the exact bytes signed and on rejection cases. Partly covered by `tests/test_signed.py`, including RFC 8032 vectors.
+5. Document that verification of receipts and approvals is only as strong as the trust boundary around keys, clock, storage and the code that checks these rules. Covered in `README.md` and the module docstring.
 
 ## 7. Non-goals
 

@@ -70,12 +70,13 @@ def append_receipt(path, decision):
     return receipt
 
 
-def verify_ledger(path):
-    """Verify sequence, chain links and receipt hashes. Return a summary."""
+def verify_ledger_hashes(path):
+    """Verify a ledger and return its summary plus hashes indexed by seq."""
     if not os.path.exists(path):
         raise LedgerError("ledger file not found")
     receipts = _read_receipts(path)
     prev = GENESIS_HASH
+    hashes = [GENESIS_HASH]
     for index, receipt in enumerate(receipts, start=1):
         if not isinstance(receipt, dict):
             raise LedgerError(f"line {index}: receipt must be an object")
@@ -91,4 +92,16 @@ def verify_ledger(path):
         if receipt.get("hash") != expected_hash:
             raise LedgerError(f"line {index}: hash does not match receipt")
         prev = expected_hash
-    return {"schema": "pca.ledger.v1", "valid": True, "count": len(receipts), "head": prev}
+        hashes.append(expected_hash)
+    summary = {
+        "schema": "pca.ledger.v1",
+        "valid": True,
+        "count": len(receipts),
+        "head": prev,
+    }
+    return summary, hashes
+
+
+def verify_ledger(path):
+    """Verify sequence, chain links and receipt hashes. Return a summary."""
+    return verify_ledger_hashes(path)[0]

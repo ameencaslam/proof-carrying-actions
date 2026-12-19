@@ -163,7 +163,9 @@ python3 -m pca serve --policy examples/policy.json --ledger decisions.jsonl < ex
 python3 -m pca verify-ledger --ledger decisions.jsonl
 ```
 
-The ledger is **tamper-evident**, not tamper-proof. It detects edited records, broken links or extra lines. An attacker who can rewrite the whole file can also rebuild the whole chain. Use an external anchor or signatures if you need stronger guarantees. See [spec/signed-receipts.md](spec/signed-receipts.md) for the design note on signed checkpoints and approval records. Those are not implemented in v0.1.0.
+The ledger is **tamper-evident**, not tamper-proof. It detects edited records, broken links or extra lines. An attacker who can rewrite the whole file can also rebuild the whole chain. Use an external anchor or signatures if you need stronger guarantees.
+
+Host-side helpers for signed checkpoints and signed approval records are in [`pca/signed.py`](pca/signed.py). They build canonical bodies, sign and verify envelopes, check ledger heads against pinned checkpoint state, and verify approvals against a freshly recomputed `ask` decision. Keys, time, authorization, key rotation and replay state stay with the host. See [spec/signed-receipts.md](spec/signed-receipts.md) for the full design and attack cases.
 
 ## Design guarantees in v0.1
 
@@ -183,7 +185,8 @@ The ledger is **tamper-evident**, not tamper-proof. It detects edited records, b
 - The adapter and host are trusted. PCA cannot stop a caller from lying in the action or context it supplies.
 - The policy is only as good as its rules. A permissive policy can allow unsafe actions.
 - Python, the JSON parser, SHA-256, the file system and the operating system are trusted.
-- No built-in authentication, authorization, signing or key management. Signed checkpoints and approval records are a design note in [spec/signed-receipts.md](spec/signed-receipts.md), not implemented yet.
+- Key management, authentication, authorization, clock reads and replay storage remain host responsibilities. The signed checkpoint and approval helpers in `pca/signed.py` are host-side library helpers. CLI verification tooling and key-management features are not included yet.
+- The Ed25519 helper in `pca/ed25519.py` is a pure-Python reference implementation with RFC 8032 test vectors. It is not constant-time and is not a hardened production cryptography library. Use a vetted cryptography library for keys that protect real assets.
 - The ledger is append-only by convention. v0.1 assumes one writer per ledger file and does not lock the file.
 - No regular expressions. This avoids dialect differences that break cross-language determinism.
 - No network service. Use the JSON-lines `serve` command or call the Python API directly.
