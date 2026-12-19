@@ -317,6 +317,7 @@ def build_parser():
         prog="pca",
         description="Portable decision gate for AI agent actions.",
     )
+    parser.add_argument("-V", "--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     subparsers.add_parser("version", help="Print the version.")

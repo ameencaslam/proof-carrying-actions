@@ -1,6 +1,6 @@
 {
   "name": "proof-carrying-actions-js",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "JavaScript implementation of Proof-Carrying Actions v1.",
   "license": "Apache-2.0",

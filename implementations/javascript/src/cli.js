@@ -501,6 +501,10 @@ async function main(argv = process.argv.slice(2)) {
     process.stdout.write(USAGE);
     return EXIT_OK;
   }
+  if (argv[0] === "--version" || argv[0] === "-V") {
+    process.stdout.write(VERSION + "\n");
+    return EXIT_OK;
+  }
   const [command, ...rest] = argv;
   try {
     if (command === "version") {

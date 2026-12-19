@@ -75,7 +75,7 @@ Add the repository as a path or git dependency while the crate is not published 
 
 ```toml
 [dependencies]
-proof-carrying-actions = { git = "https://github.com/ameencaslam/proof-carrying-actions", tag = "v1.1.0" }
+proof-carrying-actions = { git = "https://github.com/ameencaslam/proof-carrying-actions", tag = "v1.1.1" }
 serde_json = "1"
 ```
 

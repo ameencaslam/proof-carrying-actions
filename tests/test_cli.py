@@ -125,9 +125,10 @@ class CliTests(unittest.TestCase):
         self.assertEqual(json.loads(result.stderr)["schema"], "pca.error.v1")
 
     def test_version(self):
-        result = run_cli(["version"])
-        self.assertEqual(result.returncode, 0)
-        self.assertEqual(result.stdout.strip(), "1.1.0")
+        for flag in (["version"], ["--version"], ["-V"]):
+            result = run_cli(flag)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout.strip(), "1.1.1")
 
 
 if __name__ == "__main__":
