@@ -163,7 +163,7 @@ python3 -m pca serve --policy examples/policy.json --ledger decisions.jsonl < ex
 python3 -m pca verify-ledger --ledger decisions.jsonl
 ```
 
-The ledger is **tamper-evident**, not tamper-proof. It detects edited records, broken links or extra lines. An attacker who can rewrite the whole file can also rebuild the whole chain. Use an external anchor or signatures if you need stronger guarantees.
+The ledger is **tamper-evident**, not tamper-proof. It detects edited records, broken links or extra lines. An attacker who can rewrite the whole file can also rebuild the whole chain. Use an external anchor or signatures if you need stronger guarantees. See [spec/signed-receipts.md](spec/signed-receipts.md) for the design note on signed checkpoints and approval records. Those are not implemented in v0.1.0.
 
 ## Design guarantees in v0.1
 
@@ -183,7 +183,7 @@ The ledger is **tamper-evident**, not tamper-proof. It detects edited records, b
 - The adapter and host are trusted. PCA cannot stop a caller from lying in the action or context it supplies.
 - The policy is only as good as its rules. A permissive policy can allow unsafe actions.
 - Python, the JSON parser, SHA-256, the file system and the operating system are trusted.
-- No built-in authentication, authorization, signing or key management.
+- No built-in authentication, authorization, signing or key management. Signed checkpoints and approval records are a design note in [spec/signed-receipts.md](spec/signed-receipts.md), not implemented yet.
 - The ledger is append-only by convention. v0.1 assumes one writer per ledger file and does not lock the file.
 - No regular expressions. This avoids dialect differences that break cross-language determinism.
 - No network service. Use the JSON-lines `serve` command or call the Python API directly.
@@ -224,7 +224,7 @@ Useful starting points:
 - Add an implementation in Rust, Go or another language and run `spec/conformance/vectors.json`.
 - Create adapters for agent tool calls, MCP tools, CI systems or desktop automation.
 - Help formalize the pure decision function and its proof obligations.
-- Design signed receipts and approval binding.
+- Review and refine the signed receipts and approval binding design in [spec/signed-receipts.md](spec/signed-receipts.md), or implement the host-side helpers described there.
 
 ## License
 
