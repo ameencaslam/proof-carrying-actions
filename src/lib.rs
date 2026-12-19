@@ -1,0 +1,15 @@
+//! Proof-Carrying Actions: a fast, deterministic decision gate for AI agent actions.
+//!
+//! The crate is split into:
+//! - [`canonical`]: strict v1 JSON canonicalization and SHA-256 digests
+//! - [`schema`]: strict validators for policies, actions, contexts and requests
+//! - [`engine`]: the pure deterministic decision core
+//! - [`ledger`]: append-only hash-chained decision receipts
+//! - [`signed`]: host-side Ed25519 checkpoint and approval helpers
+
+pub mod canonical;
+pub mod cli;
+pub mod engine;
+pub mod ledger;
+pub mod schema;
+pub mod signed;

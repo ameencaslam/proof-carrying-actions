@@ -5,7 +5,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 
 from pca import ed25519
-from pca.canonical import GENESIS_HASH
+from pca.canonical import GENESIS_HASH, canonical_bytes
 from pca.engine import decide
 from pca.ledger import append_receipt, verify_ledger_hashes
 from pca.signed import (
@@ -87,6 +87,49 @@ class Ed25519Tests(unittest.TestCase):
             ed25519.sign(b"x", b"m")
         with self.assertRaises(ValueError):
             ed25519.sign(SEED, "not bytes")
+
+
+class SignedVectorTests(unittest.TestCase):
+    def test_signed_conformance_vectors(self):
+        with open(os.path.join(ROOT, "spec", "conformance", "signed-vectors.json"), encoding="utf-8") as handle:
+            vectors = json.load(handle)
+        seed = bytes.fromhex(vectors["seed_hex"])
+        public = encode_public_key(ed25519.public_key(seed))
+        self.assertEqual(public, vectors["public_key"])
+        keys = {
+            "ledger-key-2026-01": public,
+            "approver-key-ops-1": public,
+        }
+        for name, schema, domain, verify in [
+            (
+                "checkpoint",
+                "pca.signed_checkpoint.v1",
+                "pca.signed_checkpoint.v1\n",
+                verify_signed_checkpoint,
+            ),
+            (
+                "approval",
+                "pca.signed_approval.v1",
+                "pca.signed_approval.v1\n",
+                verify_signed_approval,
+            ),
+        ]:
+            vector = vectors[name]
+            envelope = vector["envelope"]
+            body = envelope["body"]
+            expected_input = domain.encode("utf-8") + canonical_bytes(body)
+            self.assertEqual(expected_input.decode("utf-8"), vector["canonical_signature_input"])
+            self.assertEqual(
+                ed25519.sign(seed, expected_input), decode_base64url(envelope["sig"])
+            )
+            self.assertEqual(envelope["schema"], schema)
+            if name == "checkpoint":
+                self.assertEqual(verify(envelope, keys)["seq"], 42)
+            else:
+                self.assertEqual(
+                    verify(envelope, keys, now="2026-12-19T09:10:00Z")["approval_id"],
+                    "apr-0001",
+                )
 
 
 class SignedCheckpointTests(unittest.TestCase):

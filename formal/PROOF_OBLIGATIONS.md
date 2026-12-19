@@ -2,7 +2,7 @@
 
 This document states what a verified implementation of Proof-Carrying Actions should prove.
 
-A Lean 4 model in [lean/](lean/README.md) now checks obligations P1 to P7 for the pure decision core over parsed, canonicalized values. The model, its trust-boundary note and a generated-case comparison against the Python reference are in `formal/lean/`. The full system remains unproven: parsing, validation, canonical encoding, SHA-256, file IO, the ledger, CLI and host behavior are trusted or tested only.
+A Lean 4 model in [lean/](lean/README.md) now checks obligations P1 to P7 for the pure decision core over parsed, canonicalized values. The model, its trust-boundary note and a generated-case comparison against the Python reference are in `formal/lean/`. The Rust, Python and JavaScript implementations are tested against the same vectors. The full system remains unproven: parsing, validation, canonical encoding, SHA-256, file IO, the ledger, signatures, CLI and host behavior are trusted or tested only.
 
 ## Model
 
@@ -12,7 +12,7 @@ The trusted computing base for the full system includes:
 
 - The JSON parser and canonical encoder
 - SHA-256
-- The Python runtime or another language runtime
+- The Rust, Python, JavaScript or another language runtime
 - The operating system and hardware
 - The adapter that builds the action and trusted context
 - The caller that obeys the decision
@@ -83,10 +83,9 @@ Any implementation of version 1 returns the same `effect`, `rule` and `matched_r
 
 Several limits are real today:
 
-1. **The toolchain is a research preview.** Rattle can verify small programs, but its frontend is trusted, its proof kernel is new and has known holes, and it targets x86-64 Linux only. A proof from source to that target still rests on those assumptions.
-2. **The code is not only the pure core.** JSON parsing, validation, canonical encoding, file IO and the CLI are outside a small pure decision function. Proving `decide` alone would leave the boundaries trusted.
-3. **Proof engineering effort is large.** Conditions, field lookup, nested `not`, precedence, provenance and ledger rules all need precise models and proofs. Version 0.1.0 has executable tests, not proofs.
-4. **Bootstrap cost.** A full Rattle bootstrap is documented as hours of work with high memory use. That is a resource floor for this environment, not a limit of the design.
+1. **The code is not only the pure core.** JSON parsing, validation, canonical encoding, SHA-256, file IO, signatures and the CLI are outside the pure decision function. Proving `decide` alone leaves those boundaries trusted.
+2. **Proof engineering effort is large.** Conditions, field lookup, nested `not`, precedence and provenance are modeled and checked for P1 to P7. Receipt chain rules P8 and cross-language conformance P9 still need their own models or verified implementations.
+3. **The runtime is large.** The Lean kernel, the Rust toolchain, the operating system and the hardware are trusted. A proof about the model does not prove the compiled binary.
 
 ## Suggested path
 
@@ -97,4 +96,4 @@ Several limits are real today:
 5. Prove receipt chain rules for a simple append and verify function with explicit file IO assumptions.
 6. Publish exact trust assumptions with every proof claim.
 
-Until then, the project describes itself as proof-ready, not proven.
+The project therefore claims machine-checked proof for the pure decision core only. The full runtime is tested, not proven end to end.
