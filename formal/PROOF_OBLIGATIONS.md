@@ -1,6 +1,8 @@
 # Proof Obligations
 
-This document states what a verified implementation of Proof-Carrying Actions should prove. Version 0.1.0 does not include a machine-checked proof. The reference Python engine is tested against conformance vectors, unit tests and CLI tests only.
+This document states what a verified implementation of Proof-Carrying Actions should prove.
+
+A Lean 4 model in [lean/](lean/README.md) now checks obligations P1 to P7 for the pure decision core over parsed, canonicalized values. The model, its trust-boundary note and a generated-case comparison against the Python reference are in `formal/lean/`. The full system remains unproven: parsing, validation, canonical encoding, SHA-256, file IO, the ledger, CLI and host behavior are trusted or tested only.
 
 ## Model
 
@@ -77,7 +79,7 @@ Truncation, deletion of a suffix and a complete rebuild of every hash are outsid
 
 Any implementation of version 1 returns the same `effect`, `rule` and `matched_rules` as the reference engine for every conformance vector, and uses the same canonical JSON bytes and digests.
 
-## Why a formal proof is not in version 0.1.0
+## Why the full system is not proven
 
 Several limits are real today:
 

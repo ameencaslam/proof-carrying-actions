@@ -2,10 +2,19 @@
 
 See [PROOF_OBLIGATIONS.md](PROOF_OBLIGATIONS.md) for the properties a verified core must establish and for the current trust boundary.
 
-Status in version 0.1.0:
+Current status:
 
-- No machine-checked proof.
-- Properties are encoded as conformance vectors and tests.
-- The roadmap starts with a pure decision core over parsed values.
+- A Lean 4 model of the pure decision core is checked for obligations P1 to P7. See [lean/README.md](lean/README.md).
+- The model assumes parsed and canonicalized values. JSON parsing, validation, canonical encoding, SHA-256, file IO, the ledger and CLI remain outside the proof and are listed in the trust-boundary note.
+- Obligations P8 and P9 are covered by tests and conformance vectors, not by the Lean proof.
+- The full system is not proven end to end.
 
-Contribute models, proofs or counterexamples through GitHub issues and pull requests.
+Run the Lean check with:
+
+```sh
+formal/lean/check.sh
+```
+
+See `lean/README.md` for the Lean version, theorem names and the generated-case comparison with the Python reference.
+
+Contribute models, proofs, counterexamples or additional comparison cases through GitHub issues and pull requests.
