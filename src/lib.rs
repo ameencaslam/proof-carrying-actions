@@ -7,10 +7,12 @@
 //! - [`policy`]: a validated policy wrapper for hot-path hosts
 //! - [`ledger`]: append-only hash-chained decision receipts
 //! - [`signed`]: host-side Ed25519 checkpoint and approval helpers
+//! - [`ffi`]: stable C ABI for non-Rust hosts
 
 pub mod canonical;
 pub mod cli;
 pub mod engine;
+pub mod ffi;
 pub mod ledger;
 pub mod policy;
 pub mod schema;

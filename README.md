@@ -21,12 +21,12 @@ agent action + host context
 
 ## Status
 
-- **Version:** 1.1.1.
+- **Version:** 1.2.0.
 - **Primary implementation:** a Rust crate and CLI in the repository root (`src/`). It uses a small dependency set (`serde_json`, `sha2` and `ed25519-dalek`) and builds a single small binary with no runtime service.
 - **Reference implementations:** Python 3.9+ (standard library only) and Node.js 20+ (no dependencies) under `pca/` and `implementations/javascript/`.
 - **Conformance:** Rust, Python and JavaScript pass the same 44 decision vectors, including full expected decisions with digests, 4 canonical JSON digest samples and the signed-record vectors.
 - **Signed records:** signed checkpoints, signed approvals, ledger verification and their CLI commands are implemented in all three languages.
-- **Host integration:** use the embeddable Rust `Policy` wrapper on hot paths, the JSON-lines `serve` command from other languages, and the starter policy in `examples/policies/desktop-agent.json`. See [docs/INTEGRATION.md](docs/INTEGRATION.md).
+- **Host integration:** embed the Rust `Policy` wrapper, load the C library (`libpca`) from non-Rust hosts, or use the JSON-lines `serve` command. The starter policy is in `examples/policies/desktop-agent.json`. See [docs/INTEGRATION.md](docs/INTEGRATION.md) and [docs/FFI.md](docs/FFI.md).
 - **Formal proof:** a Lean 4 model checks obligations P1 to P7 for the pure decision core over parsed, canonicalized values. The full system is not proven. Receipt-chain rules P8 and cross-language conformance P9 are covered by tests, vectors and the Lean ledger model. See [formal/lean/README.md](formal/lean/README.md) and [formal/PROOF_OBLIGATIONS.md](formal/PROOF_OBLIGATIONS.md).
 
 The name "Proof-Carrying Actions" describes the design: decisions bind to content digests, receipts form a hash chain, signed checkpoints anchor the chain, and the decision core is small enough to model and prove. The current release does not claim a proof of the full system.
@@ -103,6 +103,25 @@ let effect = decision["effect"].as_str().unwrap();
 ```
 
 `Policy::new` validates the policy once and `Policy::decide` reuses it for each action. The free function `pca::decide` validates all inputs on every call. The pure decision path does no IO, reads no clock and loads no keys. See [docs/INTEGRATION.md](docs/INTEGRATION.md) and [examples/rust_host.rs](examples/rust_host.rs) for a host example.
+
+### C library use
+
+Non-Rust hosts can load `libpca` (or `pca.dll` on Windows) and call the C API from [include/pca.h](include/pca.h). Create a policy handle once, decide each action, and free the returned string and policy handle:
+
+```c
+PcaPolicy *policy = NULL;
+pca_policy_new(policy_json, &policy);
+
+char *decision = NULL;
+if (pca_policy_decide(policy, action_json, context_json, &decision) != 0) {
+    fprintf(stderr, "%s\n", pca_last_error());
+}
+printf("%s\n", decision);
+pca_string_free(decision);
+pca_policy_free(policy);
+```
+
+See [docs/FFI.md](docs/FFI.md), [examples/c_host.c](examples/c_host.c) and [tests/test_ffi.py](tests/test_ffi.py).
 
 ### Python and JavaScript implementations
 

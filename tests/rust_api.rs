@@ -851,7 +851,7 @@ fn cli_end_to_end() {
     let ledger = dir.join("ledger.jsonl");
 
     let output = Command::new(binary).args(["version"]).output().unwrap();
-    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "1.1.1");
+    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "1.2.0");
 
     let output = Command::new(binary)
         .args([

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Added a stable C ABI shared library (`libpca`) for non-Rust hosts, with `include/pca.h`, a C host example and Python ctypes tests.
+- Policy handles are validated once and can be shared across threads. Each thread keeps its own error message.
+- Release archives now include the C library and header alongside the `pca` binary.
+
 ## 1.1.1
 
 - Added `--version` and `-V` support to the Rust, Python and JavaScript CLIs, alongside the existing `version` command.

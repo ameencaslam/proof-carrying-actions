@@ -75,7 +75,7 @@ Add the repository as a path or git dependency while the crate is not published 
 
 ```toml
 [dependencies]
-proof-carrying-actions = { git = "https://github.com/ameencaslam/proof-carrying-actions", tag = "v1.1.1" }
+proof-carrying-actions = { git = "https://github.com/ameencaslam/proof-carrying-actions", tag = "v1.2.0" }
 serde_json = "1"
 ```
 
@@ -99,7 +99,34 @@ match decision["effect"].as_str() {
 
 The pure decision path does no network IO, no clock reads, no key loads and no file writes. It is safe to call from a worker thread. See [examples/rust_host.rs](../examples/rust_host.rs) for a runnable example.
 
-## 5. Use JSON lines from another language
+## 5. Call the C library from another language
+
+A native host written in C, C++, Swift, Go, Python or another language can load the shared library and call PCA in its own process. The library is `libpca.so` on Linux, `libpca.dylib` on macOS and `pca.dll` on Windows. The header is `include/pca.h`.
+
+```c
+#include "pca.h"
+
+PcaPolicy *policy = NULL;
+if (pca_policy_new(policy_json, &policy) != 0) {
+    fprintf(stderr, "%s\n", pca_last_error());
+    return 1;
+}
+
+char *decision = NULL;
+if (pca_policy_decide(policy, action_json, context_json, &decision) != 0) {
+    fprintf(stderr, "%s\n", pca_last_error());
+    pca_policy_free(policy);
+    return 1;
+}
+
+puts(decision);
+pca_string_free(decision);
+pca_policy_free(policy);
+```
+
+Create the policy handle once and reuse it. The handle is safe to share across threads. Each thread keeps its own last error message. See [FFI.md](FFI.md) for the API contract and Python example.
+
+## 6. Use JSON lines from another language
 
 A host that is not written in Rust can run one long-lived process:
 
@@ -117,7 +144,7 @@ Read one compact JSON line per request from standard output. A decision has `sch
 
 Keep the process alive. Starting one process per action adds startup cost, while the serve loop avoids repeated policy validation and process startup.
 
-## 6. Approvals for `ask` decisions
+## 7. Approvals for `ask` decisions
 
 When the effect is `ask`, the decision includes `approval_request`, a digest that binds the action, context and policy.
 
@@ -131,7 +158,7 @@ The helpers take explicit time and keys. Key storage, clock reads, authorization
 
 See [spec/signed-receipts.md](../spec/signed-receipts.md) for the record formats and rejection rules.
 
-## 7. Receipts and signed checkpoints
+## 8. Receipts and signed checkpoints
 
 Pass `--ledger decisions.jsonl` to `check` or `serve` to write a hash-chained receipt for each decision. `append_receipt` in Rust writes and verifies the chain.
 
@@ -146,14 +173,14 @@ pca verify-checkpoints --ledger decisions.jsonl --ledger-id local-agent \
 
 The ledger has one writer by convention. Hosts with several worker processes should serialize writes or keep one ledger per worker.
 
-## 8. Starter policies
+## 9. Starter policies
 
 - [examples/policy.json](../examples/policy.json): small starter policy used by the tests and examples.
 - [examples/policies/desktop-agent.json](../examples/policies/desktop-agent.json): conservative starting point for desktop agents. It denies destructive shell commands, denies secret reads and deletes, allows workspace reads and writes, and asks for shell, desktop input, process launch, deletion and network actions.
 
 Adapt the workspace prefix and action kinds to your host. Test every rule with allow, ask and deny cases before shipping.
 
-## 9. Deployment checklist
+## 10. Deployment checklist
 
 - [ ] Policy file is reviewed and validated in CI with `pca validate`.
 - [ ] The host fills context from trusted state, never from model output.
@@ -165,9 +192,9 @@ Adapt the workspace prefix and action kinds to your host. Test every rule with a
 - [ ] Receipt logs rotate and checkpoints are pinned before old logs are pruned.
 - [ ] The host enforces its own limits for timeouts, output size and tool permissions.
 
-## 10. Performance notes
+## 11. Performance notes
 
-The Rust release binary is about 0.7 MB. Passing the same policy through `Policy` avoids repeated policy validation. The serve mode is meant for cross-language hosts; native hosts should call the library directly.
+The Rust release binary is about 0.7 MB, and the shared library is also small. Passing the same policy through `Policy` or a C policy handle avoids repeated policy validation. The serve mode is meant for hosts that cannot load native code; native hosts should call the library directly.
 
 On one Linux container, a one-shot CLI check took about 3 to 4 ms including process start, and `serve` mode took about 25 microseconds per decision over 1500 requests. Measure on the target hardware before setting latency budgets.
 

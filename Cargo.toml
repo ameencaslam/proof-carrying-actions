@@ -1,6 +1,6 @@
 [package]
 name = "proof-carrying-actions"
-version = "1.1.1"
+version = "1.2.0"
 edition = "2021"
 rust-version = "1.75"
 description = "Fast, portable decision gate for AI agent actions"
@@ -13,6 +13,7 @@ categories = ["command-line-utilities", "development-tools"]
 [lib]
 name = "pca"
 path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
 
 [[bin]]
 name = "pca"
