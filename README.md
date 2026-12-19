@@ -24,9 +24,9 @@ agent action + host context
 - **Version:** 0.1.0 reference implementation.
 - **Runtimes:** Python 3.9 or newer with the standard library, and an independent Node.js 20 or newer implementation with no dependencies.
 - **Conformance:** both implementations pass the same 44 decision vectors and 4 canonical JSON digest samples. Their full decisions, including digests, match for every vector.
-- **Formal proof:** not yet. This release is a precise specification, working engines, and a conformance suite. Formal verification is a roadmap item. See [formal/PROOF_OBLIGATIONS.md](formal/PROOF_OBLIGATIONS.md).
+- **Formal proof:** a Lean 4 model checks obligations P1 to P7 for the pure decision core over parsed, canonicalized values. The full system is not proven. See [formal/lean/README.md](formal/lean/README.md) and [formal/PROOF_OBLIGATIONS.md](formal/PROOF_OBLIGATIONS.md).
 
-The name "Proof-Carrying Actions" describes the design: decisions bind to content digests, receipts form a hash chain, and the core is small enough to prove. The current release does not claim a machine-checked proof.
+The name "Proof-Carrying Actions" describes the design: decisions bind to content digests, receipts form a hash chain, and the core is small enough to prove. The current release has a machine-checked Lean model of the pure decision core for P1 to P7. It does not claim a proof of the full system.
 
 ## Why this exists
 
@@ -179,7 +179,7 @@ The ledger is **tamper-evident**, not tamper-proof. It detects edited records, b
 
 ## Limits and non-guarantees
 
-- No formal proof yet. Bugs may exist in the reference implementation.
+- The Lean model proves P1 to P7 for the pure decision core over parsed values. The Python and JavaScript implementations, parser, canonical encoder, SHA-256, ledger, CLI and host are not covered by that proof. Bugs may still exist.
 - The adapter and host are trusted. PCA cannot stop a caller from lying in the action or context it supplies.
 - The policy is only as good as its rules. A permissive policy can allow unsafe actions.
 - Python, the JSON parser, SHA-256, the file system and the operating system are trusted.
@@ -198,7 +198,7 @@ pca/                     Reference Python package and CLI
 implementations/         Independent implementations in other languages
 spec/v1.md               Normative version 1 specification
 spec/conformance/        Portable test vectors
-formal/                  Proof obligations and verification roadmap
+formal/                  Proof obligations, Lean model and trust-boundary notes
 examples/                Starter policy, actions, contexts, requests and adapter example
 tests/                   Python unit, CLI, ledger and conformance tests
 ```
@@ -215,6 +215,15 @@ node --test
 
 There are no third-party runtime dependencies. CI runs both suites on Linux, macOS and Windows with multiple runtime versions.
 
+To check the Lean model, install Lean 4.37.1 and run:
+
+```sh
+LEAN_BIN=/path/to/lean formal/lean/check.sh
+LEAN_BIN=/path/to/lean python3 formal/lean/compare_with_python.py --cases 80
+```
+
+See [formal/lean/README.md](formal/lean/README.md).
+
 ## Contributing
 
 Ideas, policy examples, adapters, independent implementations and proof work are welcome. Open an issue first for large changes. See [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -223,7 +232,7 @@ Useful starting points:
 
 - Add an implementation in Rust, Go or another language and run `spec/conformance/vectors.json`.
 - Create adapters for agent tool calls, MCP tools, CI systems or desktop automation.
-- Help formalize the pure decision function and its proof obligations.
+- Review the Lean model and trust-boundary note in [formal/lean/README.md](formal/lean/README.md), or extend the generated-case comparison.
 - Review and refine the signed receipts and approval binding design in [spec/signed-receipts.md](spec/signed-receipts.md), or implement the host-side helpers described there.
 
 ## License
