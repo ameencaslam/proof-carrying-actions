@@ -6,7 +6,8 @@ Current status:
 
 - A Lean 4 model of the pure decision core is checked for obligations P1 to P7. See [lean/README.md](lean/README.md).
 - The model assumes parsed and canonicalized values. JSON parsing, validation, canonical encoding, SHA-256, file IO, the ledger and CLI remain outside the proof and are listed in the trust-boundary note.
-- Obligations P8 and P9 are covered by tests and conformance vectors, not by the Lean proof.
+- A Lean ledger model in `lean/Ledger.lean` and `lean/LedgerProofs.lean` covers obligation P8 under a structural hash abstraction.
+- Obligation P9 is covered by tests and conformance vectors.
 - The full system is not proven end to end.
 
 Run the Lean check with:

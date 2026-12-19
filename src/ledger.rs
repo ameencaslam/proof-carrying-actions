@@ -111,11 +111,19 @@ pub fn append_receipt(path: impl AsRef<Path>, decision: &Value) -> Result<Value,
 
     let line = canonical_string(&receipt_value)
         .map_err(|error| LedgerError(format!("cannot encode receipt: {error}")))?;
+    let needs_newline = match fs::read(path) {
+        Ok(bytes) => !bytes.is_empty() && !bytes.ends_with(b"\n"),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => false,
+        Err(error) => return Err(io_error(error)),
+    };
     let mut file = OpenOptions::new()
         .create(true)
         .append(true)
         .open(path)
         .map_err(io_error)?;
+    if needs_newline {
+        file.write_all(b"\n").map_err(io_error)?;
+    }
     file.write_all(line.as_bytes())
         .and_then(|_| file.write_all(b"\n"))
         .map_err(io_error)?;

@@ -9,3 +9,4 @@ build/
 *.jsonl
 !examples/*.jsonl
 !examples/**/*.jsonl
+*.olean

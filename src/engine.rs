@@ -167,7 +167,15 @@ pub fn decide(
     let default_context = Value::Object(Map::new());
     let context = context.unwrap_or(&default_context);
     validate_context(context)?;
+    decide_validated(policy, action, context)
+}
 
+/// Decide using inputs that the caller has already validated.
+pub(crate) fn decide_validated(
+    policy: &Value,
+    action: &Value,
+    context: &Value,
+) -> Result<Value, ValidationError> {
     let rules = policy["rules"]
         .as_array()
         .expect("validated policy has a rules array");

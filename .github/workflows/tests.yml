@@ -71,3 +71,52 @@ jobs:
       - name: Test JavaScript implementation
         working-directory: implementations/javascript
         run: node --test
+
+  cross-language:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Rust CLI
+        run: cargo build --release --locked
+
+      - name: Compare Rust, Python and JavaScript decisions
+        run: python3 scripts/cross_language_check.py
+
+      - name: Build Rust example
+        run: cargo build --examples --locked
+
+  lean:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install Lean 4.37.1
+        run: |
+          curl -sSLO https://github.com/leanprover/lean4/releases/download/v4.37.1/lean-4.37.1-linux.zip
+          unzip -q lean-4.37.1-linux.zip -d "$RUNNER_TEMP/lean"
+          LEAN_BIN=$(find "$RUNNER_TEMP/lean" -type f -path '*/bin/lean' | head -n 1)
+          test -x "$LEAN_BIN"
+          echo "LEAN_BIN=$LEAN_BIN" >> "$GITHUB_ENV"
+
+      - name: Check Lean models and proofs
+        run: formal/lean/check.sh
+
+      - name: Compare Lean model with Python reference
+        run: python3 formal/lean/compare_with_python.py --cases 80

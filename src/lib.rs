@@ -4,6 +4,7 @@
 //! - [`canonical`]: strict v1 JSON canonicalization and SHA-256 digests
 //! - [`schema`]: strict validators for policies, actions, contexts and requests
 //! - [`engine`]: the pure deterministic decision core
+//! - [`policy`]: a validated policy wrapper for hot-path hosts
 //! - [`ledger`]: append-only hash-chained decision receipts
 //! - [`signed`]: host-side Ed25519 checkpoint and approval helpers
 
@@ -11,5 +12,9 @@ pub mod canonical;
 pub mod cli;
 pub mod engine;
 pub mod ledger;
+pub mod policy;
 pub mod schema;
 pub mod signed;
+
+pub use engine::decide;
+pub use policy::Policy;

@@ -724,8 +724,13 @@ pub fn verify_signed_approval(
     now: &str,
     allowed_skew_seconds: f64,
 ) -> Result<Value, SignedRecordError> {
-    if !allowed_skew_seconds.is_finite() || allowed_skew_seconds < 0.0 {
-        return Err(signed_error("allowed_skew_seconds must be non-negative"));
+    if !allowed_skew_seconds.is_finite()
+        || allowed_skew_seconds < 0.0
+        || allowed_skew_seconds > 86_400.0
+    {
+        return Err(signed_error(
+            "allowed_skew_seconds must be a finite number between 0 and 86400",
+        ));
     }
     let body = verify_envelope(
         envelope,

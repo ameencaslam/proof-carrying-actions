@@ -1,6 +1,7 @@
 use pca::canonical::{canonical_bytes, canonical_string, digest, GENESIS_HASH};
 use pca::engine::decide;
 use pca::ledger::{append_receipt, verify_ledger, verify_ledger_hashes};
+use pca::policy::Policy;
 use pca::schema::{validate_action, validate_context, validate_policy, validate_request};
 use pca::signed::{
     build_approval_body, build_checkpoint_body, decode_base64url, encode_base64url,
@@ -275,6 +276,13 @@ fn schema_validation_rejects_invalid_inputs() {
     bool_number["rules"][0]["match"]["attributes.x"] = json!({"gt": true});
     assert!(validate_policy(&bool_number).is_err());
 
+    let mut newline_id = valid_policy.clone();
+    newline_id["rules"][0]["id"] = json!("rule\n");
+    assert!(validate_policy(&newline_id).is_err());
+    let mut newline_field = valid_policy.clone();
+    newline_field["rules"][0]["match"] = json!({"kind\n": {"eq": "x"}});
+    assert!(validate_policy(&newline_field).is_err());
+
     assert!(validate_action(&json!({"schema": "pca.action.v1"}))
         .unwrap_err()
         .0
@@ -309,6 +317,13 @@ fn ledger_chain_and_tamper_detection() {
     assert_eq!(summary.head, GENESIS_HASH);
 
     let decision = example_decision();
+    append_receipt(&path, &decision).unwrap();
+    let raw = fs::read(&path).unwrap();
+    fs::write(&path, &raw[..raw.len() - 1]).unwrap();
+    let repaired = append_receipt(&path, &decision).unwrap();
+    assert_eq!(repaired["seq"], 2);
+    assert_eq!(verify_ledger(&path).unwrap().count, 2);
+    fs::write(&path, "").unwrap();
     let first = append_receipt(&path, &decision).unwrap();
     let second = append_receipt(&path, &decision).unwrap();
     assert_eq!(first["seq"], 1);
@@ -701,6 +716,12 @@ fn signed_approval_binding_time_and_single_use() {
             .0
             .contains("expired")
     );
+    for skew in [f64::NAN, f64::INFINITY, -1.0, 86_401.0] {
+        assert!(verify_signed_approval(&envelope, &key_map, now, skew)
+            .unwrap_err()
+            .0
+            .contains("allowed_skew_seconds"));
+    }
 
     let future = sign_approval(
         &build_approval_body(
@@ -830,7 +851,7 @@ fn cli_end_to_end() {
     let ledger = dir.join("ledger.jsonl");
 
     let output = Command::new(binary).args(["version"]).output().unwrap();
-    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "1.0.0");
+    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "1.1.0");
 
     let output = Command::new(binary)
         .args([
@@ -1084,5 +1105,30 @@ fn cli_end_to_end() {
     let error: Value = serde_json::from_slice(&output.stderr).unwrap();
     assert_eq!(error["schema"], "pca.error.v1");
 
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn reusable_policy_matches_one_shot_decide_and_rejects_bad_policy() {
+    let dir = temp_dir("policy");
+    let policy_value = read_json("examples/policy.json");
+    let action = read_json("examples/action_deny.json");
+    let context = read_json("examples/context_dev.json");
+    let policy = Policy::new(policy_value.clone()).unwrap();
+    assert_eq!(policy.as_value(), &policy_value);
+    let one_shot = decide(&policy_value, &action, Some(&context)).unwrap();
+    let reused = policy.decide(&action, Some(&context)).unwrap();
+    assert_eq!(reused, one_shot);
+    assert_eq!(policy.clone().into_value(), policy_value);
+
+    let empty_policy = json!({"schema": "pca.policy.v1", "default": "allow", "rules": []});
+    let defaulted = Policy::new(empty_policy)
+        .unwrap()
+        .decide(&action, None)
+        .unwrap();
+    assert_eq!(defaulted["effect"], "allow");
+
+    let invalid = json!({"schema": "pca.policy.v0", "default": "allow", "rules": []});
+    assert!(Policy::new(invalid).is_err());
     let _ = fs::remove_dir_all(&dir);
 }

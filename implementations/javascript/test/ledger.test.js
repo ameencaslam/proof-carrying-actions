@@ -48,6 +48,21 @@ test("append and verify chain", () => {
   }
 });
 
+test("append repairs a missing trailing newline", () => {
+  const { dir, file } = tempLedger();
+  try {
+    appendReceipt(file, simpleDecision("one"));
+    const raw = fs.readFileSync(file, "utf8").replace(/\n$/, "");
+    fs.writeFileSync(file, raw, "utf8");
+    const second = appendReceipt(file, simpleDecision("two"));
+    assert.equal(second.seq, 2);
+    const summary = verifyLedger(file);
+    assert.equal(summary.count, 2);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("tampering decision is detected", () => {
   const { dir, file } = tempLedger();
   try {

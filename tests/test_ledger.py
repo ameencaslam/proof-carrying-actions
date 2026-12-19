@@ -41,6 +41,17 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(summary["count"], 2)
         self.assertEqual(summary["head"], second["hash"])
 
+    def test_append_repairs_missing_trailing_newline(self):
+        append_receipt(self.path, simple_decision("one"))
+        with open(self.path, "rb") as handle:
+            raw = handle.read()
+        with open(self.path, "wb") as handle:
+            handle.write(raw.rstrip(b"\n"))
+        second = append_receipt(self.path, simple_decision("two"))
+        self.assertEqual(second["seq"], 2)
+        summary = verify_ledger(self.path)
+        self.assertEqual(summary["count"], 2)
+
     def test_tampering_decision_is_detected(self):
         append_receipt(self.path, simple_decision("one"))
         with open(self.path, "r", encoding="utf-8") as handle:

@@ -1,10 +1,11 @@
 [package]
 name = "proof-carrying-actions"
-version = "1.0.0"
+version = "1.1.0"
 edition = "2021"
 rust-version = "1.75"
 description = "Fast, portable decision gate for AI agent actions"
 license = "Apache-2.0"
+readme = "README.md"
 repository = "https://github.com/ameencaslam/proof-carrying-actions"
 keywords = ["ai-agents", "security", "policy", "verification"]
 categories = ["command-line-utilities", "development-tools"]

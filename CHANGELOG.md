@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+- Added reusable validated `Policy` wrapper for Rust hosts and used it in `check` and `serve` paths.
+- Added a host integration guide, a runnable Rust host example, a desktop-agent starter policy and a tag-driven release workflow that publishes binaries and checksums.
+- Added a Lean ledger model and proofs for receipt-chain obligations P8, and a CI job that checks the Lean model and generated comparison cases.
+- Added deterministic cross-language conformance checks covering Rust, Python and JavaScript.
+- Fixed ledger appends when an existing valid ledger has no trailing newline.
+- Fixed Python policy validation of rule ids and field paths with trailing newline characters.
+- Tightened signed approval clock-skew validation across all implementations: finite values only, capped at one day.
+- Added regression tests for the new fixes and features.
+
 ## 1.0.0
 
 - Added the primary Rust crate and CLI in the repository root. It provides the pure decision engine, strict validation, canonical JSON, SHA-256 digests, hash-chained receipts and Ed25519 signed checkpoints and approvals.

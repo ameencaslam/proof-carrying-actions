@@ -360,6 +360,14 @@ class SignedApprovalTests(unittest.TestCase):
                 expires_at="2026-12-19T11:00:00Z",
             )
 
+    def test_rejects_invalid_allowed_skew(self):
+        envelope = self._approval()
+        for skew in (float("nan"), float("inf"), -1, 86401):
+            with self.assertRaisesRegex(SignedRecordError, "allowed_skew_seconds"):
+                verify_signed_approval(
+                    envelope, self.keys, now=NOW, allowed_skew_seconds=skew
+                )
+
     def test_rejects_replay_wrong_decision_scope_and_non_ask(self):
         envelope = self._approval()
         with self.assertRaisesRegex(SignedRecordError, "already consumed"):

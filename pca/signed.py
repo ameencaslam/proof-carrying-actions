@@ -7,6 +7,7 @@ load keys, read the clock, write files or keep replay state.
 
 import base64
 import binascii
+import math
 import re
 from datetime import datetime, timedelta, timezone
 
@@ -24,6 +25,7 @@ _SIGNATURE_PREFIX = "base64url:"
 _CHECKPOINT_DOMAIN = b"pca.signed_checkpoint.v1\n"
 _APPROVAL_DOMAIN = b"pca.signed_approval.v1\n"
 _DIGEST = re.compile(r"^sha256:[0-9a-f]{64}$")
+MAX_SKEW_SECONDS = 86_400
 
 
 class SignedRecordError(ValueError):
@@ -43,7 +45,7 @@ def _require_int(value, name):
 
 
 def _require_digest(value, name):
-    if not isinstance(value, str) or not _DIGEST.match(value):
+    if not isinstance(value, str) or not _DIGEST.fullmatch(value):
         raise SignedRecordError(f"{name} must be a sha256 digest")
     return value
 
@@ -338,9 +340,13 @@ def verify_signed_approval(
     if (
         not isinstance(allowed_skew_seconds, (int, float))
         or isinstance(allowed_skew_seconds, bool)
+        or not math.isfinite(allowed_skew_seconds)
         or allowed_skew_seconds < 0
+        or allowed_skew_seconds > MAX_SKEW_SECONDS
     ):
-        raise SignedRecordError("allowed_skew_seconds must be non-negative")
+        raise SignedRecordError(
+            "allowed_skew_seconds must be a finite number between 0 and 86400"
+        )
     body = _verify_envelope(
         envelope,
         SIGNED_APPROVAL_SCHEMA,
