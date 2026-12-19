@@ -21,12 +21,19 @@ test("all conformance vectors match", () => {
   for (const policy of Object.values(data.policies)) {
     validatePolicy(policy);
   }
+  const decisions = new Map(
+    readJson("spec", "conformance", "decisions.json").vectors.map((item) => [
+      item.name,
+      item.decision,
+    ])
+  );
   for (const vector of data.vectors) {
     const decision = decide(
       data.policies[vector.policy],
       vector.action,
       vector.context ?? {}
     );
+    assert.deepEqual(decision, decisions.get(vector.name), vector.name);
     const expect = vector.expect;
     assert.equal(decision.effect, expect.effect, vector.name);
     assert.equal(decision.rule, expect.rule, vector.name);

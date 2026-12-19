@@ -56,7 +56,7 @@ test("validate, version and help", () => {
     valid: true,
     rules: 8,
   });
-  assert.equal(runCli(["version"]).stdout.trim(), "0.1.0");
+  assert.equal(runCli(["version"]).stdout.trim(), "1.0.0");
   assert.match(runCli(["--help"]).stdout, /Usage: pca-js/);
 });
 
@@ -96,6 +96,64 @@ test("serve reports an error and continues after a bad line", () => {
   assert.equal(lines.length, 2);
   assert.equal(lines[0].schema, "pca.error.v1");
   assert.equal(lines[1].effect, "allow");
+});
+
+test("signed commands match the Python CLI and verify records", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pca-cli-signed-"));
+  try {
+    const ledger = path.join(dir, "ledger.jsonl");
+    const check = runCli([
+      "check",
+      "--policy", path.join(EXAMPLES, "policy.json"),
+      "--action", path.join(EXAMPLES, "action_ask.json"),
+      "--context", path.join(EXAMPLES, "context_dev.json"),
+      "--ledger", ledger,
+    ]);
+    assert.equal(check.status, 0, check.stderr);
+    const vectors = JSON.parse(
+      fs.readFileSync(path.join(ROOT, "spec", "conformance", "signed-vectors.json"), "utf8")
+    );
+    const seedFile = path.join(dir, "seed.txt");
+    fs.writeFileSync(seedFile, vectors.seed_hex + "\n", "utf8");
+    const args = [
+      "sign-checkpoint",
+      "--ledger", ledger,
+      "--ledger-id", "ledger-test",
+      "--key-id", "key-a",
+      "--seed-file", seedFile,
+      "--issued-at", "2026-12-19T10:00:00Z",
+    ];
+    const signed = runCli(args);
+    assert.equal(signed.status, 0, signed.stderr);
+    const python = spawnSync("python3", ["-m", "pca", ...args], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    assert.equal(python.status, 0, python.stderr);
+    assert.deepEqual(JSON.parse(signed.stdout), JSON.parse(python.stdout));
+
+    const publicKey = runCli(["public-key", "--seed-file", seedFile]);
+    assert.equal(publicKey.status, 0, publicKey.stderr);
+    const keys = path.join(dir, "keys.json");
+    fs.writeFileSync(
+      keys,
+      JSON.stringify({ "key-a": JSON.parse(publicKey.stdout).public_key }),
+      "utf8"
+    );
+    const checkpoints = path.join(dir, "checkpoints.json");
+    fs.writeFileSync(checkpoints, signed.stdout, "utf8");
+    const checkpoint = runCli([
+      "verify-checkpoints",
+      "--ledger", ledger,
+      "--ledger-id", "ledger-test",
+      "--checkpoints", checkpoints,
+      "--keys", keys,
+    ]);
+    assert.equal(checkpoint.status, 0, checkpoint.stderr);
+    assert.equal(JSON.parse(checkpoint.stdout).valid, true);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("bad input exits with code 2 and an error object", () => {

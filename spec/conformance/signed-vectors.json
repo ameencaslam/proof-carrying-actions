@@ -1,0 +1,40 @@
+{
+  "schema": "pca.signed_conformance.v1",
+  "seed_hex": "9d61b19deffd5a60ba844af492ec2cc44449c5697b326919703bac031cae7f60",
+  "public_key": "base64url:11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+  "checkpoint": {
+    "canonical_signature_input": "pca.signed_checkpoint.v1\n{\"count\":42,\"head\":\"sha256:abababababababababababababababababababababababababababababababab\",\"issued_at\":\"2026-12-19T09:00:00Z\",\"ledger\":\"agent-gateway-prod\",\"schema\":\"pca.checkpoint.v1\",\"seq\":42}",
+    "envelope": {
+      "schema": "pca.signed_checkpoint.v1",
+      "body": {
+        "schema": "pca.checkpoint.v1",
+        "ledger": "agent-gateway-prod",
+        "seq": 42,
+        "count": 42,
+        "head": "sha256:abababababababababababababababababababababababababababababababab",
+        "issued_at": "2026-12-19T09:00:00Z"
+      },
+      "alg": "ed25519",
+      "key_id": "ledger-key-2026-01",
+      "sig": "base64url:PAiGr2vg4dxyNsdsbOXfwB1IIFZqcY0xtGD3yzvFDSxtRCLCY8A3iv0wSb5qelZgKfp_p-GmlOojs2j7QTCPAg"
+    }
+  },
+  "approval": {
+    "canonical_signature_input": "pca.signed_approval.v1\n{\"approval_id\":\"apr-0001\",\"approver_key_id\":\"approver-key-ops-1\",\"expires_at\":\"2026-12-19T09:15:00Z\",\"granted_at\":\"2026-12-19T09:05:00Z\",\"request\":\"sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd\",\"schema\":\"pca.approval_record.v1\",\"single_use\":true}",
+    "envelope": {
+      "schema": "pca.signed_approval.v1",
+      "body": {
+        "schema": "pca.approval_record.v1",
+        "request": "sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+        "approval_id": "apr-0001",
+        "approver_key_id": "approver-key-ops-1",
+        "granted_at": "2026-12-19T09:05:00Z",
+        "expires_at": "2026-12-19T09:15:00Z",
+        "single_use": true
+      },
+      "alg": "ed25519",
+      "key_id": "approver-key-ops-1",
+      "sig": "base64url:hMycFOPXxMzIGQeH0nNjEHk2AVhV3yPyAgzako0zKeAuYZLRVEAcwakkzeOe-RwtC35yiNjeQoMQdVOUfG_FBg"
+    }
+  }
+}

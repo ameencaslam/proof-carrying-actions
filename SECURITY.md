@@ -10,7 +10,7 @@ Proof-Carrying Actions decides whether an action should be allowed, denied or ap
 
 ## Scope and trust assumptions
 
-Version 0.1.0 is a reference implementation and makes no production security guarantee.
+Version 1.0.0 is a reference implementation and makes no production security guarantee.
 
 The decision core trusts:
 

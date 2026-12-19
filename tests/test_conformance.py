@@ -8,6 +8,7 @@ from pca.schema import validate_policy
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VECTORS_PATH = os.path.join(ROOT, "spec", "conformance", "vectors.json")
+DECISIONS_PATH = os.path.join(ROOT, "spec", "conformance", "decisions.json")
 
 
 class ConformanceTests(unittest.TestCase):
@@ -18,6 +19,8 @@ class ConformanceTests(unittest.TestCase):
         cls.policies = cls.data["policies"]
         for policy in cls.policies.values():
             validate_policy(policy)
+        with open(DECISIONS_PATH, encoding="utf-8") as handle:
+            cls.decisions = {case["name"]: case["decision"] for case in json.load(handle)["vectors"]}
 
     def test_all_vectors(self):
         self.assertGreater(len(self.data["vectors"]), 20)
@@ -33,6 +36,7 @@ class ConformanceTests(unittest.TestCase):
                     self.assertTrue(decision["approval_request"].startswith("sha256:"))
                 else:
                     self.assertIsNone(decision["approval_request"])
+                self.assertEqual(decision, self.decisions[vector["name"]])
 
     def test_vector_names_are_unique(self):
         names = [vector["name"] for vector in self.data["vectors"]]

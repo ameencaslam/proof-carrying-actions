@@ -1,0 +1,30 @@
+[package]
+name = "proof-carrying-actions"
+version = "1.0.0"
+edition = "2021"
+rust-version = "1.75"
+description = "Fast, portable decision gate for AI agent actions"
+license = "Apache-2.0"
+repository = "https://github.com/ameencaslam/proof-carrying-actions"
+keywords = ["ai-agents", "security", "policy", "verification"]
+categories = ["command-line-utilities", "development-tools"]
+
+[lib]
+name = "pca"
+path = "src/lib.rs"
+
+[[bin]]
+name = "pca"
+path = "src/main.rs"
+
+[dependencies]
+ed25519-dalek = { version = "2.2", default-features = false, features = ["std"] }
+serde_json = "1.0"
+sha2 = "0.10"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

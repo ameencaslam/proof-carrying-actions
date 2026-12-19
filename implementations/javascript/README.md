@@ -24,6 +24,12 @@ node bin/pca.js check \
   --context ../../examples/context_dev.json
 node bin/pca.js serve --policy ../../examples/policy.json < ../../examples/requests.jsonl
 node bin/pca.js verify-ledger --ledger decisions.jsonl
+
+# Signed records
+node bin/pca.js public-key --seed-file seed.txt
+node bin/pca.js sign-checkpoint --ledger decisions.jsonl --ledger-id demo --key-id key-a --seed-file seed.txt
+node bin/pca.js verify-checkpoints --ledger decisions.jsonl --ledger-id demo --checkpoints checkpoints.json --keys keys.json
+node bin/pca.js verify-approval --policy ../../examples/policy.json --action ../../examples/action_ask.json --context ../../examples/context_dev.json --envelope approval.json --keys keys.json
 ```
 
 ## Limits

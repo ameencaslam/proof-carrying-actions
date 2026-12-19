@@ -1,0 +1,993 @@
+{
+  "description": "Full expected decisions for every vector in vectors.json, including digests and approval_request.",
+  "schema": "pca.decisions.v1",
+  "vectors": [
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:929b6380a05156b26ea6e417f31c823a770329df009298c0c374d311a3bc3af1"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "allow-workspace-write"
+        ],
+        "policy": {
+          "digest": "sha256:e9aaf77dd0bd5640c4bbb1edf995ca8d3a2f44417898628f321dbf3913928a84",
+          "name": "conformance-guard"
+        },
+        "reason": "workspace write",
+        "rule": "allow-workspace-write",
+        "schema": "pca.decision.v1"
+      },
+      "name": "allow workspace write"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:80742c4e50211cbfacb93015088d797ba2a89323c4db457783756f6c81ecd63a"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:45f93aee35340aada45170f6de28b30e01d683deccd265de5d930affa40f0d0f"
+        },
+        "effect": "deny",
+        "matched_rules": [
+          "ask-shell",
+          "deny-destructive"
+        ],
+        "policy": {
+          "digest": "sha256:e9aaf77dd0bd5640c4bbb1edf995ca8d3a2f44417898628f321dbf3913928a84",
+          "name": "conformance-guard"
+        },
+        "reason": "destructive shell command",
+        "rule": "deny-destructive",
+        "schema": "pca.decision.v1"
+      },
+      "name": "deny overrides ask for destructive shell"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:c70e0668903d0952ec7a8361afe5d16168c51c90b92ce4e3505a67d3b374193a"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:4f7174e45388c552e8ffce8c1025d1fe350a0cf5603262f51db18536d611a313"
+        },
+        "effect": "deny",
+        "matched_rules": [
+          "ask-shell",
+          "deny-prod-shell"
+        ],
+        "policy": {
+          "digest": "sha256:e9aaf77dd0bd5640c4bbb1edf995ca8d3a2f44417898628f321dbf3913928a84",
+          "name": "conformance-guard"
+        },
+        "reason": "no shell in production",
+        "rule": "deny-prod-shell",
+        "schema": "pca.decision.v1"
+      },
+      "name": "production shell is denied"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:c70e0668903d0952ec7a8361afe5d16168c51c90b92ce4e3505a67d3b374193a"
+        },
+        "approval_request": "sha256:ebc8f7c7c10efe5dcc73a6ef7d8b132927da3217005433d3d2e32b870f7c68ba",
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "ask",
+        "matched_rules": [
+          "ask-shell"
+        ],
+        "policy": {
+          "digest": "sha256:e9aaf77dd0bd5640c4bbb1edf995ca8d3a2f44417898628f321dbf3913928a84",
+          "name": "conformance-guard"
+        },
+        "reason": "shell needs approval",
+        "rule": "ask-shell",
+        "schema": "pca.decision.v1"
+      },
+      "name": "ordinary shell asks for approval"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:5e45da61a1f4ace776aac7f4c3ff9cc6469261a75b58a927df1d2ac521cbb9da"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [
+          "allow-doc-read",
+          "deny-secret-read"
+        ],
+        "policy": {
+          "digest": "sha256:e9aaf77dd0bd5640c4bbb1edf995ca8d3a2f44417898628f321dbf3913928a84",
+          "name": "conformance-guard"
+        },
+        "reason": "secret file",
+        "rule": "deny-secret-read",
+        "schema": "pca.decision.v1"
+      },
+      "name": "deny secret read overrides allow prefix"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:4b14f568c39d42b018555225a63924ffe2921ac7562fb89659fe5e043aa96516"
+        },
+        "approval_request": "sha256:7a66f3634966be1b9aa262d9bf4237595388e0c1d13285b59cdefa8526b0c7bf",
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "ask",
+        "matched_rules": [
+          "ask-write"
+        ],
+        "policy": {
+          "digest": "sha256:e9aaf77dd0bd5640c4bbb1edf995ca8d3a2f44417898628f321dbf3913928a84",
+          "name": "conformance-guard"
+        },
+        "reason": "write needs approval",
+        "rule": "ask-write",
+        "schema": "pca.decision.v1"
+      },
+      "name": "file write outside workspace asks"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:0d7a12315aa11be4f6751f413d931cd81c0f22ae953205af66a9fa43423db4ba"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "allow-doc-read"
+        ],
+        "policy": {
+          "digest": "sha256:e9aaf77dd0bd5640c4bbb1edf995ca8d3a2f44417898628f321dbf3913928a84",
+          "name": "conformance-guard"
+        },
+        "reason": "workspace docs read",
+        "rule": "allow-doc-read",
+        "schema": "pca.decision.v1"
+      },
+      "name": "doc read inside workspace is allowed"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:b313da9f8e82a3051f6042f23e14484bc171042759f11bf4e0a015baf97b0e32"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:e9aaf77dd0bd5640c4bbb1edf995ca8d3a2f44417898628f321dbf3913928a84",
+          "name": "conformance-guard"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "unknown kind falls to default deny"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:3b60f5e3224462dc82d20b35f81fbcad40436ec550d3c4705741fd9e679a244b"
+        },
+        "approval_request": "sha256:3d5b77387c1c126470f0a5b62c6d3a78cef4ca33d9581f7c5a262341123e7aa7",
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "ask",
+        "matched_rules": [
+          "ask-network"
+        ],
+        "policy": {
+          "digest": "sha256:e9aaf77dd0bd5640c4bbb1edf995ca8d3a2f44417898628f321dbf3913928a84",
+          "name": "conformance-guard"
+        },
+        "reason": "network needs approval",
+        "rule": "ask-network",
+        "schema": "pca.decision.v1"
+      },
+      "name": "network request asks"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:9926c4d2b257f11d1a12dbcc5b59d7a7fb074bbcb440e17f20228fbfd7dce9c7"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:cb18892041fe3668a8047364788a94fcc546809e9158dac9bf6339e2710359f0",
+          "name": "conformance-allow-by-default"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "default allow policy allows unmatched action"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:23c4d6364e8cbff91f1db84083e42af5326d90bc96fb39028b1f34c38cde23d2"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [
+          "deny-danger"
+        ],
+        "policy": {
+          "digest": "sha256:cb18892041fe3668a8047364788a94fcc546809e9158dac9bf6339e2710359f0",
+          "name": "conformance-allow-by-default"
+        },
+        "reason": "dangerous action",
+        "rule": "deny-danger",
+        "schema": "pca.decision.v1"
+      },
+      "name": "deny rule overrides default allow"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:b927c6d8abf19ed23e1bb35d75c15e466465d7286a042fb5b6b35e60ba70d629"
+        },
+        "approval_request": "sha256:411b34b800b50a997c9936423bd0dd523534aa649fef435b9a75cd43cda02797",
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "ask",
+        "matched_rules": [
+          "catch-all"
+        ],
+        "policy": {
+          "digest": "sha256:1f35129bb53b4e8784dd4b491c774e19ba9937051923ee3f00b4572338d42c09",
+          "name": "conformance-catch-all"
+        },
+        "reason": "every action needs approval",
+        "rule": "catch-all",
+        "schema": "pca.decision.v1"
+      },
+      "name": "empty match catches every action"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:f5ee4ec7e9df7175361c5b14ac28226fdb65ce06739368c4504b2e51abcdd85b"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "eq_int"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "eq_int",
+        "rule": "eq_int",
+        "schema": "pca.decision.v1"
+      },
+      "name": "eq_int matches"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:e788c5687901c4f1716db587450f6081f0b47d953905b8fc2b122d8c849e0685"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "eq_int misses"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:2088024ee86c050bde89b07c2bc24bfae3baff5ffe0fbe74ddedee537309a272"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "bool is not int for equality"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:a640b8645950670d95d2a9eb95485a61508b29317980ed48c0c478b8eb80a80c"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "eq_bool"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "eq_bool",
+        "rule": "eq_bool",
+        "schema": "pca.decision.v1"
+      },
+      "name": "eq_bool matches true"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:4e1402a5476571513afcdc832e4c4977e7490de49d7613a0c8a63a13d8d9610e"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "ne_int"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "ne_int",
+        "rule": "ne_int",
+        "schema": "pca.decision.v1"
+      },
+      "name": "ne_int matches different value"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:9ba30ba833ab2bc7924e32cdf457eeb8399eefdcf4ecda89748c47eebfac05c2"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "ne_int does not match missing field"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:c92071d238db0bea79924f1143b4f1e3f767ab6a77d01f28e2e8613c0a6ebacd"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "in_ints"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "in_ints",
+        "rule": "in_ints",
+        "schema": "pca.decision.v1"
+      },
+      "name": "in matches member"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:46654ccae703be586326033c83f9774e96e4fe592bfded930d638da4949db71a"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "in misses non-member"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:871acd795f65a2a5d430af397192492bce9a870c4db27cd27c3275880f878e8d"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "not_in"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "not_in",
+        "rule": "not_in",
+        "schema": "pca.decision.v1"
+      },
+      "name": "not_in matches outside list"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:ae2fdc2974371832a0730d2141735afca290157e7e06118aaeb2980620ec668a"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "contains_str"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "contains_str",
+        "rule": "contains_str",
+        "schema": "pca.decision.v1"
+      },
+      "name": "contains matches substring"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:2f2b63d3e87c102d263cc53d9c232d748e0b6be1aa0835a0f760c67578a7d347"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "contains_list"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "contains_list",
+        "rule": "contains_list",
+        "schema": "pca.decision.v1"
+      },
+      "name": "contains matches list item"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:62505ccfd074da32317a5299ee9d5f7ab93e72f6f53d6fe7f16e0917e1c4ceeb"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "not_contains"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "not_contains",
+        "rule": "not_contains",
+        "schema": "pca.decision.v1"
+      },
+      "name": "not_contains matches list without item"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:0aabff097197be1cc42a4d8772d24efa66022d5ec4a9d95c60a96bb00c373292"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "not_contains rejects list with item"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:12f222a28af36cce5a371f8bad2eb4343cc49f4a2aab5ad0523906407e6605e6"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "contains_any_str"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "contains_any_str",
+        "rule": "contains_any_str",
+        "schema": "pca.decision.v1"
+      },
+      "name": "contains_any matches one substring"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:2b9466c22aaaf740b5b855c30ac6b77257ee18b08333a652474cf0f15fac65e1"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "contains_any rejects when no substring"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:c6144ae51e162f80799aafa4ebd6f4a3fcbf5c9452685ad954a632275d9056fd"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "contains_all_list"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "contains_all_list",
+        "rule": "contains_all_list",
+        "schema": "pca.decision.v1"
+      },
+      "name": "contains_all matches every list item"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:abef307ef5d8198b27e329d287f727e97c3cc090fae436bc5e2ffb6e60dcf305"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "contains_all rejects missing item"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:5e948581b24b3be9ae0b95204c8635a395a116b3d6401c8945815ed046b0cd0b"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "starts_with"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "starts_with",
+        "rule": "starts_with",
+        "schema": "pca.decision.v1"
+      },
+      "name": "starts_with matches prefix"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:24b1908c4ad42b0bdea9cbad147b525ebcbba2b88a16f5240d619f6f19a820af"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "ends_with"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "ends_with",
+        "rule": "ends_with",
+        "schema": "pca.decision.v1"
+      },
+      "name": "ends_with matches suffix"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:3973db7c4ccead94fac1d7ba824c00d22c6c8172eb2ebb8379c456a48f25ecb8"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "exists_true"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "exists_true",
+        "rule": "exists_true",
+        "schema": "pca.decision.v1"
+      },
+      "name": "exists true matches a null value"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:2fa645439427a96d2ecc52058d7bcbda560835c145a34f132829b91606204b7b"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "exists_false"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "exists_false",
+        "rule": "exists_false",
+        "schema": "pca.decision.v1"
+      },
+      "name": "exists false matches missing field"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:5eff5f77e7a73553b914621ee3794680b5831d9e233b0dc427bb43159478dba6"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "exists false rejects present field"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:382a2c1965cee77ecffa4888a447e4996cee1aa61c6f1feeaecb1830aca46898"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "gt_int"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "gt_int",
+        "rule": "gt_int",
+        "schema": "pca.decision.v1"
+      },
+      "name": "gt matches larger int"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:5b5306cf6138607c4d85d302d20f4094c4ffc8ba09c91a67f78e55e7dda2449a"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "gt rejects equal int"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:b545c52f47daaf2dce6d5f12e47966c0d3f88489ccf717912f43a81a7bfcddfd"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "gte_int"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "gte_int",
+        "rule": "gte_int",
+        "schema": "pca.decision.v1"
+      },
+      "name": "gte matches equal int"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:1d1f9288a9460668871a0c0ce23011fe5a7406f5818a46ec395f3ada03899e08"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "lt_int"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "lt_int",
+        "rule": "lt_int",
+        "schema": "pca.decision.v1"
+      },
+      "name": "lt matches smaller int"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:a37b613a26c657e073627a08408d9aea4279ff5b593da5ed31d316ce73e6cf34"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "lte_int"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "lte_int",
+        "rule": "lte_int",
+        "schema": "pca.decision.v1"
+      },
+      "name": "lte matches equal int"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:6a6b1e60bcf11d25ea6953dd22327cf38de6081cdd006b4a765311867f098a20"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "numeric operators reject booleans"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:68e79c5a70fecf3f289854d4658cc1019232190ad93bd96b218f382b84094438"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "multiple_ops"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "multiple_ops",
+        "rule": "multiple_ops",
+        "schema": "pca.decision.v1"
+      },
+      "name": "multiple operators are combined with AND"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:1bf533ae9738d0cc2e7d6ff5bbc2c983b668a2621a71437f01f670e17bd8a1c1"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "multiple operators fail if one fails"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:ff98b8351afb497c0a1a30238407db686499108833b65c5eca5e2a9d09ed344a"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "allow",
+        "matched_rules": [
+          "not_match"
+        ],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "not_match",
+        "rule": "not_match",
+        "schema": "pca.decision.v1"
+      },
+      "name": "not wraps a condition and inverts it"
+    },
+    {
+      "decision": {
+        "action": {
+          "digest": "sha256:9827684f884d0569f844fc22f4d3b05c3c93492d88666ff9bcd75cc1532bd652"
+        },
+        "approval_request": null,
+        "context": {
+          "digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+        },
+        "effect": "deny",
+        "matched_rules": [],
+        "policy": {
+          "digest": "sha256:51bb37a000b873c6a54df7496535d6346fda52b691d290dcdc1709687663a77b",
+          "name": "conformance-operators"
+        },
+        "reason": "no rule matched; default effect applied",
+        "rule": null,
+        "schema": "pca.decision.v1"
+      },
+      "name": "not rejects a value matching the inner condition"
+    }
+  ]
+}

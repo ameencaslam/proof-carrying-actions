@@ -84,12 +84,13 @@ function appendReceipt(path, decision) {
   return receipt;
 }
 
-function verifyLedger(path) {
+function verifyLedgerHashes(path) {
   if (!fs.existsSync(path)) {
     throw new LedgerError("ledger file not found");
   }
   const receipts = readReceipts(path);
   let prev = GENESIS_HASH;
+  const hashes = [GENESIS_HASH];
   receipts.forEach((receipt, index) => {
     const line = index + 1;
     if (!isPlainObject(receipt)) {
@@ -120,8 +121,14 @@ function verifyLedger(path) {
       throw new LedgerError(`line ${line}: hash does not match receipt`);
     }
     prev = expectedHash;
+    hashes.push(expectedHash);
   });
-  return { schema: "pca.ledger.v1", valid: true, count: receipts.length, head: prev };
+  const summary = { schema: "pca.ledger.v1", valid: true, count: receipts.length, head: prev };
+  return { summary, hashes };
+}
+
+function verifyLedger(path) {
+  return verifyLedgerHashes(path).summary;
 }
 
 module.exports = {
@@ -129,4 +136,5 @@ module.exports = {
   LedgerError,
   appendReceipt,
   verifyLedger,
+  verifyLedgerHashes,
 };

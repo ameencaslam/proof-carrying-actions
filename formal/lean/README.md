@@ -2,7 +2,7 @@
 
 This directory contains a machine-checked Lean 4 model of the pure Proof-Carrying Actions decision core. It covers obligations P1 to P7 in [../PROOF_OBLIGATIONS.md](../PROOF_OBLIGATIONS.md).
 
-It was checked with Lean 4.37.1 on Linux x86-64. No Mathlib or other dependency is needed.
+It was checked with Lean 4.37.1 on Linux x86-64. No Mathlib or other dependency is needed. The same model is shared by the Rust, Python and JavaScript implementations through the specification and conformance vectors.
 
 ## Check it
 
@@ -55,7 +55,7 @@ LEAN_BIN=/path/to/lean python3 formal/lean/compare_with_python.py --cases 80
 
 Current result: 80 generated cases match the Python reference. Use `--cases` and `--seed` to generate more or different cases.
 
-The comparison covers decision semantics. Digests are checked separately by the conformance vectors and by the Python and JavaScript test suites; the Lean model treats digests structurally, not as SHA-256 outputs.
+The comparison covers decision semantics. Digests are checked separately by the conformance vectors and by the Rust, Python and JavaScript test suites; the Lean model treats digests structurally, not as SHA-256 outputs.
 
 ## Trust boundary
 
@@ -65,7 +65,7 @@ The Lean proofs cover the pure decision function over the typed model. They do n
 - **Parser and validation:** JSON decoding, schema validation, Unicode handling and rejection of invalid inputs happen before the model. The model assumes valid, already-parsed policies, actions and contexts.
 - **Canonical encoding and hashing:** canonical JSON encoding, key sorting and SHA-256 are not modeled. Digests are represented by an injective `Digest` data type. The binding theorem proves the structural rule; actual collision resistance of SHA-256 is a cryptographic assumption.
 - **Object key order:** values are assumed to be in canonical form before entering the model. Normalization of object key order is part of the trusted adapter and encoder boundary.
-- **File IO, CLI, serve loop and ledger:** reading files, writing receipts, verifying chains and running the JSON-lines interface are outside the model. Obligations P8 and P9 are covered by tests and conformance vectors, not by these Lean theorems.
+- **File IO, CLI, serve loop, signatures and ledger:** reading files, writing receipts, verifying chains, signing records and running the JSON-lines interface are outside the model. Obligations P8 and P9 are covered by tests and conformance vectors, not by these Lean theorems.
 - **Host behavior:** the adapter that builds the action and trusted context, the caller that obeys the decision, key management, wall-clock time and human approval are outside the model.
 
-The model proves the decision logic itself. It does not claim that the Python package, JavaScript implementation, CLI, file system or host deployment are verified end to end.
+The model proves the decision logic itself. It does not claim that the Rust crate, Python package, JavaScript implementation, CLI, file system or host deployment are verified end to end.
