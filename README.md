@@ -141,6 +141,19 @@ Supported condition operators:
 
 Conditions in one rule are combined with AND. Multiple rules provide OR behavior. `not` inverts a nested condition.
 
+## Adapter example
+
+[`examples/adapters/mcp`](examples/adapters/mcp/README.md) contains a runnable adapter that turns MCP-style `tools/call` messages into PCA actions and decisions:
+
+```sh
+python3 examples/adapters/mcp/adapter.py \
+  --policy examples/policy.json \
+  --context examples/adapters/mcp/host_context.json \
+  --input examples/adapters/mcp/calls.jsonl
+```
+
+The adapter reads trusted host context only from `--context`, rejects unknown tools and extra arguments, and lives outside the `pca` package. The core package has no MCP dependency.
+
 ## Receipt ledger
 
 Pass `--ledger path.jsonl` to `check` or `serve` to append a receipt for every decision. Receipts are linked with SHA-256 hashes and include the sequence number and previous hash.
@@ -186,7 +199,7 @@ implementations/         Independent implementations in other languages
 spec/v1.md               Normative version 1 specification
 spec/conformance/        Portable test vectors
 formal/                  Proof obligations and verification roadmap
-examples/                Starter policy, actions, contexts and requests
+examples/                Starter policy, actions, contexts, requests and adapter example
 tests/                   Python unit, CLI, ledger and conformance tests
 ```
 
