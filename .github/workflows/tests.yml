@@ -31,3 +31,22 @@ jobs:
 
       - name: CLI smoke test
         run: python -m pca check --policy examples/policy.json --action examples/action_allow.json
+
+  javascript:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node-version: ["20", "24"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Test JavaScript implementation
+        working-directory: implementations/javascript
+        run: node --test
