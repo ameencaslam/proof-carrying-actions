@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.1
+
+- Added `--version` and `-V` support to the Rust, Python and JavaScript CLIs, alongside the existing `version` command.
+- Added CLI help text for `-h`/`--help` and `-V`/`--version` in the Rust CLI.
+
 ## 1.1.0
 
 - Added reusable validated `Policy` wrapper for Rust hosts and used it in `check` and `serve` paths.

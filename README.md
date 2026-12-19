@@ -21,7 +21,7 @@ agent action + host context
 
 ## Status
 
-- **Version:** 1.1.0.
+- **Version:** 1.1.1.
 - **Primary implementation:** a Rust crate and CLI in the repository root (`src/`). It uses a small dependency set (`serde_json`, `sha2` and `ed25519-dalek`) and builds a single small binary with no runtime service.
 - **Reference implementations:** Python 3.9+ (standard library only) and Node.js 20+ (no dependencies) under `pca/` and `implementations/javascript/`.
 - **Conformance:** Rust, Python and JavaScript pass the same 44 decision vectors, including full expected decisions with digests, 4 canonical JSON digest samples and the signed-record vectors.

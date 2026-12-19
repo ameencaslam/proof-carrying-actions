@@ -490,7 +490,7 @@ fn run_verify_approval(args: &[String]) -> Result<(), CliError> {
     Ok(())
 }
 
-const USAGE: &str = "Usage: pca <command> [options]\n\nCommands:\n  version\n  check --policy FILE --action FILE [--context FILE] [--ledger FILE]\n  validate --policy FILE\n  serve --policy FILE [--ledger FILE]\n  verify-ledger --ledger FILE\n  public-key --seed-file FILE\n  sign-checkpoint --ledger FILE --ledger-id ID --key-id ID --seed-file FILE [--issued-at TIME] [--seq N]\n  verify-checkpoints --ledger FILE --ledger-id ID --checkpoints FILE --keys FILE [--previous FILE]\n  sign-approval --policy FILE --action FILE [--context FILE] --approval-id ID --approver-key-id ID --seed-file FILE --expires-at TIME [--granted-at TIME] [--reusable]\n  verify-approval --policy FILE --action FILE [--context FILE] --envelope FILE --keys FILE [--now TIME] [--skew SECONDS] [--consumed FILE]\n";
+const USAGE: &str = "Usage: pca <command> [options]\n\nOptions:\n  -h, --help      Show this help.\n  -V, --version   Print the version.\n\nCommands:\n  version\n  check --policy FILE --action FILE [--context FILE] [--ledger FILE]\n  validate --policy FILE\n  serve --policy FILE [--ledger FILE]\n  verify-ledger --ledger FILE\n  public-key --seed-file FILE\n  sign-checkpoint --ledger FILE --ledger-id ID --key-id ID --seed-file FILE [--issued-at TIME] [--seq N]\n  verify-checkpoints --ledger FILE --ledger-id ID --checkpoints FILE --keys FILE [--previous FILE]\n  sign-approval --policy FILE --action FILE [--context FILE] --approval-id ID --approver-key-id ID --seed-file FILE --expires-at TIME [--granted-at TIME] [--reusable]\n  verify-approval --policy FILE --action FILE [--context FILE] --envelope FILE --keys FILE [--now TIME] [--skew SECONDS] [--consumed FILE]\n";
 
 /// Run the CLI and return an exit code.
 pub fn run(args: &[String]) -> i32 {
@@ -499,7 +499,7 @@ pub fn run(args: &[String]) -> i32 {
         return EXIT_OK;
     }
     let command = args[0].as_str();
-    if command == "version" {
+    if command == "version" || command == "--version" || command == "-V" {
         println!("{}", env!("CARGO_PKG_VERSION"));
         return EXIT_OK;
     }

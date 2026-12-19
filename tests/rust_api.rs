@@ -851,7 +851,7 @@ fn cli_end_to_end() {
     let ledger = dir.join("ledger.jsonl");
 
     let output = Command::new(binary).args(["version"]).output().unwrap();
-    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "1.1.0");
+    assert_eq!(String::from_utf8_lossy(&output.stdout).trim(), "1.1.1");
 
     let output = Command::new(binary)
         .args([
@@ -1131,4 +1131,19 @@ fn reusable_policy_matches_one_shot_decide_and_rejects_bad_policy() {
     let invalid = json!({"schema": "pca.policy.v0", "default": "allow", "rules": []});
     assert!(Policy::new(invalid).is_err());
     let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn version_flags_print_package_version() {
+    for arg in ["version", "--version", "-V"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_pca"))
+            .arg(arg)
+            .output()
+            .expect("run pca");
+        assert!(output.status.success(), "{arg}");
+        assert_eq!(
+            String::from_utf8(output.stdout).unwrap().trim(),
+            env!("CARGO_PKG_VERSION")
+        );
+    }
 }
