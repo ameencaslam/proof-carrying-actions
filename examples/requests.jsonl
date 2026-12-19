@@ -1,0 +1,3 @@
+{"schema":"pca.request.v1","action":{"schema":"pca.action.v1","id":"req-1","kind":"file.write","target":"/workspace/notes.md","attributes":{"bytes":128}}}
+{"schema":"pca.request.v1","action":{"schema":"pca.action.v1","id":"req-2","kind":"shell.exec","target":"shell","attributes":{"command":"git status"}},"context":{"environment":"development"}}
+{"schema":"pca.request.v1","action":{"schema":"pca.action.v1","id":"req-3","kind":"shell.exec","target":"shell","attributes":{"command":"rm -rf /tmp/data"}},"context":{"environment":"development"}}

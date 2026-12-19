@@ -1,0 +1,9 @@
+{
+  "schema": "pca.action.v1",
+  "id": "example-deny",
+  "kind": "shell.exec",
+  "target": "shell",
+  "attributes": {
+    "command": "rm -rf /tmp/data"
+  }
+}

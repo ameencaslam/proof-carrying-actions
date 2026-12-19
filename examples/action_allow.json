@@ -1,0 +1,9 @@
+{
+  "schema": "pca.action.v1",
+  "id": "example-allow",
+  "kind": "file.write",
+  "target": "/workspace/notes.md",
+  "attributes": {
+    "bytes": 128
+  }
+}

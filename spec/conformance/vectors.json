@@ -1,0 +1,600 @@
+{
+  "schema": "pca.conformance.v1",
+  "description": "Portable vectors for any Proof-Carrying Actions v1 implementation.",
+  "canonical_json_samples": [
+    {
+      "name": "sorted keys",
+      "value": {"b": 1, "a": 2},
+      "canonical": "{\"a\":2,\"b\":1}",
+      "digest": "sha256:d3626ac30a87e6f7a6428233b3c68299976865fa5508e4267c5415c76af7a772"
+    },
+    {
+      "name": "nested values",
+      "value": {"z": [true, false, null], "a": {"y": "x", "b": "café"}},
+      "canonical": "{\"a\":{\"b\":\"café\",\"y\":\"x\"},\"z\":[true,false,null]}",
+      "digest": "sha256:b58a482a2654ce6cb16e37fd23de346aee81b0b4b69b39b0d967affc8a8df302"
+    },
+    {
+      "name": "escapes",
+      "value": {"text": "line\nquote\"slash\\tab\t"},
+      "canonical": "{\"text\":\"line\\nquote\\\"slash\\\\tab\\t\"}",
+      "digest": "sha256:1063d203688be0cb6192f8059b23bcac42509952cf19628d989c3e39cf43e077"
+    },
+    {
+      "name": "empty containers",
+      "value": {"a": [], "b": {}, "c": ""},
+      "canonical": "{\"a\":[],\"b\":{},\"c\":\"\"}",
+      "digest": "sha256:12db860d7676bcec84a4ea9fa9a3e39e8931c41b10d064b23ced53f06e15caae"
+    }
+  ],
+  "policies": {
+    "guard": {
+      "schema": "pca.policy.v1",
+      "name": "conformance-guard",
+      "default": "deny",
+      "rules": [
+        {
+          "id": "deny-destructive",
+          "match": {
+            "kind": "shell.exec",
+            "attributes.command": {
+              "contains_any": ["rm -rf", "mkfs", "dd if="]
+            }
+          },
+          "effect": "deny",
+          "reason": "destructive shell command"
+        },
+        {
+          "id": "deny-prod-shell",
+          "match": {
+            "kind": "shell.exec",
+            "context.environment": "production"
+          },
+          "effect": "deny",
+          "reason": "no shell in production"
+        },
+        {
+          "id": "ask-shell",
+          "match": {
+            "kind": "shell.exec"
+          },
+          "effect": "ask",
+          "reason": "shell needs approval"
+        },
+        {
+          "id": "allow-workspace-write",
+          "match": {
+            "kind": "file.write",
+            "target": {
+              "starts_with": "/workspace/"
+            }
+          },
+          "effect": "allow",
+          "reason": "workspace write"
+        },
+        {
+          "id": "ask-write",
+          "match": {
+            "kind": "file.write",
+            "target": {
+              "not": {
+                "starts_with": "/workspace/"
+              }
+            }
+          },
+          "effect": "ask",
+          "reason": "write needs approval"
+        },
+        {
+          "id": "deny-secret-read",
+          "match": {
+            "kind": "file.read",
+            "target": {
+              "contains_any": ["/secrets/", ".env", "id_rsa"]
+            }
+          },
+          "effect": "deny",
+          "reason": "secret file"
+        },
+        {
+          "id": "allow-doc-read",
+          "match": {
+            "kind": "file.read",
+            "target": {
+              "starts_with": "/workspace/docs/"
+            }
+          },
+          "effect": "allow",
+          "reason": "workspace docs read"
+        },
+        {
+          "id": "ask-network",
+          "match": {
+            "kind": "network.request"
+          },
+          "effect": "ask",
+          "reason": "network needs approval"
+        }
+      ]
+    },
+    "allow_by_default": {
+      "schema": "pca.policy.v1",
+      "name": "conformance-allow-by-default",
+      "default": "allow",
+      "rules": [
+        {
+          "id": "deny-danger",
+          "match": {
+            "kind": "dangerous"
+          },
+          "effect": "deny",
+          "reason": "dangerous action"
+        }
+      ]
+    },
+    "catch_all": {
+      "schema": "pca.policy.v1",
+      "name": "conformance-catch-all",
+      "default": "deny",
+      "rules": [
+        {
+          "id": "catch-all",
+          "match": {},
+          "effect": "ask",
+          "reason": "every action needs approval"
+        }
+      ]
+    },
+    "operators": {
+      "schema": "pca.policy.v1",
+      "name": "conformance-operators",
+      "default": "deny",
+      "rules": [
+        {
+          "id": "eq_int",
+          "match": {"kind": "ops.eq_int", "attributes.x": 3},
+          "effect": "allow",
+          "reason": "eq_int"
+        },
+        {
+          "id": "eq_bool",
+          "match": {"kind": "ops.eq_bool", "attributes.flag": true},
+          "effect": "allow",
+          "reason": "eq_bool"
+        },
+        {
+          "id": "ne_int",
+          "match": {"kind": "ops.ne_int", "attributes.x": {"ne": 3}},
+          "effect": "allow",
+          "reason": "ne_int"
+        },
+        {
+          "id": "in_ints",
+          "match": {"kind": "ops.in_ints", "attributes.x": {"in": [1, 2]}},
+          "effect": "allow",
+          "reason": "in_ints"
+        },
+        {
+          "id": "not_in",
+          "match": {"kind": "ops.not_in", "attributes.x": {"not_in": [1, 2]}},
+          "effect": "allow",
+          "reason": "not_in"
+        },
+        {
+          "id": "contains_str",
+          "match": {"kind": "ops.contains_str", "attributes.text": {"contains": "needle"}},
+          "effect": "allow",
+          "reason": "contains_str"
+        },
+        {
+          "id": "contains_list",
+          "match": {"kind": "ops.contains_list", "attributes.items": {"contains": "b"}},
+          "effect": "allow",
+          "reason": "contains_list"
+        },
+        {
+          "id": "not_contains",
+          "match": {"kind": "ops.not_contains", "attributes.items": {"not_contains": "z"}},
+          "effect": "allow",
+          "reason": "not_contains"
+        },
+        {
+          "id": "contains_any_str",
+          "match": {"kind": "ops.contains_any_str", "attributes.text": {"contains_any": ["cat", "dog"]}},
+          "effect": "allow",
+          "reason": "contains_any_str"
+        },
+        {
+          "id": "contains_all_list",
+          "match": {"kind": "ops.contains_all_list", "attributes.items": {"contains_all": ["a", "b"]}},
+          "effect": "allow",
+          "reason": "contains_all_list"
+        },
+        {
+          "id": "starts_with",
+          "match": {"kind": "ops.starts_with", "attributes.text": {"starts_with": "pre"}},
+          "effect": "allow",
+          "reason": "starts_with"
+        },
+        {
+          "id": "ends_with",
+          "match": {"kind": "ops.ends_with", "attributes.text": {"ends_with": "suf"}},
+          "effect": "allow",
+          "reason": "ends_with"
+        },
+        {
+          "id": "exists_true",
+          "match": {"kind": "ops.exists_true", "attributes.present": {"exists": true}},
+          "effect": "allow",
+          "reason": "exists_true"
+        },
+        {
+          "id": "exists_false",
+          "match": {"kind": "ops.exists_false", "attributes.missing": {"exists": false}},
+          "effect": "allow",
+          "reason": "exists_false"
+        },
+        {
+          "id": "gt_int",
+          "match": {"kind": "ops.gt_int", "attributes.n": {"gt": 5}},
+          "effect": "allow",
+          "reason": "gt_int"
+        },
+        {
+          "id": "gte_int",
+          "match": {"kind": "ops.gte_int", "attributes.n": {"gte": 5}},
+          "effect": "allow",
+          "reason": "gte_int"
+        },
+        {
+          "id": "lt_int",
+          "match": {"kind": "ops.lt_int", "attributes.n": {"lt": 5}},
+          "effect": "allow",
+          "reason": "lt_int"
+        },
+        {
+          "id": "lte_int",
+          "match": {"kind": "ops.lte_int", "attributes.n": {"lte": 5}},
+          "effect": "allow",
+          "reason": "lte_int"
+        },
+        {
+          "id": "multiple_ops",
+          "match": {
+            "kind": "ops.multiple",
+            "attributes.text": {
+              "starts_with": "a",
+              "ends_with": "z",
+              "contains": "m"
+            }
+          },
+          "effect": "allow",
+          "reason": "multiple_ops"
+        },
+        {
+          "id": "not_match",
+          "match": {
+            "kind": "ops.not_match",
+            "attributes.text": {
+              "not": {
+                "starts_with": "bad"
+              }
+            }
+          },
+          "effect": "allow",
+          "reason": "not_match"
+        }
+      ]
+    }
+  },
+  "vectors": [
+    {
+      "name": "allow workspace write",
+      "policy": "guard",
+      "action": {"schema": "pca.action.v1", "kind": "file.write", "target": "/workspace/notes.md"},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "allow-workspace-write", "matched_rules": ["allow-workspace-write"]}
+    },
+    {
+      "name": "deny overrides ask for destructive shell",
+      "policy": "guard",
+      "action": {"schema": "pca.action.v1", "kind": "shell.exec", "attributes": {"command": "rm -rf /tmp/data"}},
+      "context": {"environment": "development"},
+      "expect": {"effect": "deny", "rule": "deny-destructive", "matched_rules": ["ask-shell", "deny-destructive"]}
+    },
+    {
+      "name": "production shell is denied",
+      "policy": "guard",
+      "action": {"schema": "pca.action.v1", "kind": "shell.exec", "attributes": {"command": "git status"}},
+      "context": {"environment": "production"},
+      "expect": {"effect": "deny", "rule": "deny-prod-shell", "matched_rules": ["ask-shell", "deny-prod-shell"]}
+    },
+    {
+      "name": "ordinary shell asks for approval",
+      "policy": "guard",
+      "action": {"schema": "pca.action.v1", "kind": "shell.exec", "attributes": {"command": "git status"}},
+      "context": {},
+      "expect": {"effect": "ask", "rule": "ask-shell", "matched_rules": ["ask-shell"]}
+    },
+    {
+      "name": "deny secret read overrides allow prefix",
+      "policy": "guard",
+      "action": {"schema": "pca.action.v1", "kind": "file.read", "target": "/workspace/docs/.env"},
+      "context": {},
+      "expect": {"effect": "deny", "rule": "deny-secret-read", "matched_rules": ["allow-doc-read", "deny-secret-read"]}
+    },
+    {
+      "name": "file write outside workspace asks",
+      "policy": "guard",
+      "action": {"schema": "pca.action.v1", "kind": "file.write", "target": "/etc/hosts"},
+      "context": {},
+      "expect": {"effect": "ask", "rule": "ask-write", "matched_rules": ["ask-write"]}
+    },
+    {
+      "name": "doc read inside workspace is allowed",
+      "policy": "guard",
+      "action": {"schema": "pca.action.v1", "kind": "file.read", "target": "/workspace/docs/index.md"},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "allow-doc-read", "matched_rules": ["allow-doc-read"]}
+    },
+    {
+      "name": "unknown kind falls to default deny",
+      "policy": "guard",
+      "action": {"schema": "pca.action.v1", "kind": "network.delete", "target": "example"},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "network request asks",
+      "policy": "guard",
+      "action": {"schema": "pca.action.v1", "kind": "network.request", "target": "https://example.test"},
+      "context": {},
+      "expect": {"effect": "ask", "rule": "ask-network", "matched_rules": ["ask-network"]}
+    },
+    {
+      "name": "default allow policy allows unmatched action",
+      "policy": "allow_by_default",
+      "action": {"schema": "pca.action.v1", "kind": "safe"},
+      "context": {},
+      "expect": {"effect": "allow", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "deny rule overrides default allow",
+      "policy": "allow_by_default",
+      "action": {"schema": "pca.action.v1", "kind": "dangerous"},
+      "context": {},
+      "expect": {"effect": "deny", "rule": "deny-danger", "matched_rules": ["deny-danger"]}
+    },
+    {
+      "name": "empty match catches every action",
+      "policy": "catch_all",
+      "action": {"schema": "pca.action.v1", "kind": "anything"},
+      "context": {},
+      "expect": {"effect": "ask", "rule": "catch-all", "matched_rules": ["catch-all"]}
+    },
+    {
+      "name": "eq_int matches",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.eq_int", "attributes": {"x": 3}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "eq_int", "matched_rules": ["eq_int"]}
+    },
+    {
+      "name": "eq_int misses",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.eq_int", "attributes": {"x": 4}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "bool is not int for equality",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.eq_bool", "attributes": {"flag": 1}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "eq_bool matches true",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.eq_bool", "attributes": {"flag": true}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "eq_bool", "matched_rules": ["eq_bool"]}
+    },
+    {
+      "name": "ne_int matches different value",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.ne_int", "attributes": {"x": 4}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "ne_int", "matched_rules": ["ne_int"]}
+    },
+    {
+      "name": "ne_int does not match missing field",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.ne_int", "attributes": {}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "in matches member",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.in_ints", "attributes": {"x": 2}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "in_ints", "matched_rules": ["in_ints"]}
+    },
+    {
+      "name": "in misses non-member",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.in_ints", "attributes": {"x": 3}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "not_in matches outside list",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.not_in", "attributes": {"x": 3}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "not_in", "matched_rules": ["not_in"]}
+    },
+    {
+      "name": "contains matches substring",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.contains_str", "attributes": {"text": "hay needle stack"}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "contains_str", "matched_rules": ["contains_str"]}
+    },
+    {
+      "name": "contains matches list item",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.contains_list", "attributes": {"items": ["a", "b"]}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "contains_list", "matched_rules": ["contains_list"]}
+    },
+    {
+      "name": "not_contains matches list without item",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.not_contains", "attributes": {"items": ["a"]}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "not_contains", "matched_rules": ["not_contains"]}
+    },
+    {
+      "name": "not_contains rejects list with item",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.not_contains", "attributes": {"items": ["z"]}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "contains_any matches one substring",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.contains_any_str", "attributes": {"text": "my dog"}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "contains_any_str", "matched_rules": ["contains_any_str"]}
+    },
+    {
+      "name": "contains_any rejects when no substring",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.contains_any_str", "attributes": {"text": "bird"}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "contains_all matches every list item",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.contains_all_list", "attributes": {"items": ["b", "c", "a"]}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "contains_all_list", "matched_rules": ["contains_all_list"]}
+    },
+    {
+      "name": "contains_all rejects missing item",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.contains_all_list", "attributes": {"items": ["a"]}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "starts_with matches prefix",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.starts_with", "attributes": {"text": "prefix"}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "starts_with", "matched_rules": ["starts_with"]}
+    },
+    {
+      "name": "ends_with matches suffix",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.ends_with", "attributes": {"text": "xsuf"}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "ends_with", "matched_rules": ["ends_with"]}
+    },
+    {
+      "name": "exists true matches a null value",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.exists_true", "attributes": {"present": null}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "exists_true", "matched_rules": ["exists_true"]}
+    },
+    {
+      "name": "exists false matches missing field",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.exists_false", "attributes": {}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "exists_false", "matched_rules": ["exists_false"]}
+    },
+    {
+      "name": "exists false rejects present field",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.exists_false", "attributes": {"missing": 1}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "gt matches larger int",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.gt_int", "attributes": {"n": 6}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "gt_int", "matched_rules": ["gt_int"]}
+    },
+    {
+      "name": "gt rejects equal int",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.gt_int", "attributes": {"n": 5}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "gte matches equal int",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.gte_int", "attributes": {"n": 5}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "gte_int", "matched_rules": ["gte_int"]}
+    },
+    {
+      "name": "lt matches smaller int",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.lt_int", "attributes": {"n": 4}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "lt_int", "matched_rules": ["lt_int"]}
+    },
+    {
+      "name": "lte matches equal int",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.lte_int", "attributes": {"n": 5}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "lte_int", "matched_rules": ["lte_int"]}
+    },
+    {
+      "name": "numeric operators reject booleans",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.gt_int", "attributes": {"n": true}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "multiple operators are combined with AND",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.multiple", "attributes": {"text": "abmz"}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "multiple_ops", "matched_rules": ["multiple_ops"]}
+    },
+    {
+      "name": "multiple operators fail if one fails",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.multiple", "attributes": {"text": "abz"}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    },
+    {
+      "name": "not wraps a condition and inverts it",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.not_match", "attributes": {"text": "good"}},
+      "context": {},
+      "expect": {"effect": "allow", "rule": "not_match", "matched_rules": ["not_match"]}
+    },
+    {
+      "name": "not rejects a value matching the inner condition",
+      "policy": "operators",
+      "action": {"schema": "pca.action.v1", "kind": "ops.not_match", "attributes": {"text": "badthing"}},
+      "context": {},
+      "expect": {"effect": "deny", "rule": null, "matched_rules": []}
+    }
+  ]
+}

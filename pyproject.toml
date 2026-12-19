@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proof-carrying-actions"
+version = "0.1.0"
+description = "A portable, proof-ready decision gate for AI agent actions."
+readme = "README.md"
+requires-python = ">=3.9"
+license = {text = "Apache-2.0"}
+keywords = ["ai-agents", "security", "policy", "verification", "actions"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
+]
+
+[project.scripts]
+pca = "pca.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["pca*"]

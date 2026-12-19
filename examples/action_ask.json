@@ -1,0 +1,9 @@
+{
+  "schema": "pca.action.v1",
+  "id": "example-ask",
+  "kind": "shell.exec",
+  "target": "shell",
+  "attributes": {
+    "command": "git status"
+  }
+}
