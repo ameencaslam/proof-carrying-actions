@@ -1,0 +1,8 @@
+{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"fs_read","arguments":{"path":"/workspace/notes.md"}}}
+{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"fs_read","arguments":{"path":"/workspace/.env"}}}
+{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"fs_write","arguments":{"path":"/workspace/report.txt"}}}
+{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"fs_write","arguments":{"path":"/etc/hosts"}}}
+{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"shell_exec","arguments":{"command":"git status"}}}
+{"jsonrpc":"2.0","id":6,"method":"tools/call","params":{"name":"shell_exec","arguments":{"command":"rm -rf /tmp/cache"}}}
+{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"http_get","arguments":{"url":"https://example.com/status"}}}
+{"jsonrpc":"2.0","id":8,"method":"tools/call","params":{"name":"unknown_tool","arguments":{}}}
