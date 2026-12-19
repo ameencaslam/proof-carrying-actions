@@ -97,6 +97,30 @@ jobs:
       - name: Build Rust example
         run: cargo build --examples --locked
 
+  ffi:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build release library
+        run: cargo build --release --locked
+
+      - name: Test C library from Python
+        run: python3 tests/test_ffi.py
+
+      - name: Build and run C host example
+        if: runner.os == 'Linux'
+        run: |
+          cc -Wall -Wextra -Werror -Iinclude examples/c_host.c -Ltarget/release -lpca -Wl,-rpath,"$PWD/target/release" -o /tmp/pca-c-host
+          /tmp/pca-c-host
+
   lean:
     runs-on: ubuntu-latest
 

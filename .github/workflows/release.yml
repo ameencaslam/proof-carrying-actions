@@ -33,21 +33,35 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked
 
-      - name: Package Unix binary
-        if: runner.os != 'Windows'
+      - name: Package Linux binary and library
+        if: runner.os == 'Linux'
         run: |
           mkdir -p dist
           cp target/release/pca dist/pca
+          cp target/release/libpca.so dist/libpca.so
+          cp include/pca.h dist/pca.h
           chmod +x dist/pca
-          tar -czf "pca-${{ github.ref_name }}-${{ matrix.artifact }}.tar.gz" -C dist pca
+          tar -czf "pca-${{ github.ref_name }}-${{ matrix.artifact }}.tar.gz" -C dist pca libpca.so pca.h
 
-      - name: Package Windows binary
+      - name: Package macOS binary and library
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p dist
+          cp target/release/pca dist/pca
+          cp target/release/libpca.dylib dist/libpca.dylib
+          cp include/pca.h dist/pca.h
+          chmod +x dist/pca
+          tar -czf "pca-${{ github.ref_name }}-${{ matrix.artifact }}.tar.gz" -C dist pca libpca.dylib pca.h
+
+      - name: Package Windows binary and library
         if: runner.os == 'Windows'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target/release/pca.exe dist/pca.exe
-          Compress-Archive -Path dist/pca.exe -DestinationPath "pca-${{ github.ref_name }}-${{ matrix.artifact }}.zip"
+          Copy-Item target/release/pca.dll dist/pca.dll
+          Copy-Item include/pca.h dist/pca.h
+          Compress-Archive -Path dist/pca.exe,dist/pca.dll,dist/pca.h -DestinationPath "pca-${{ github.ref_name }}-${{ matrix.artifact }}.zip"
 
       - uses: actions/upload-artifact@v4
         with:

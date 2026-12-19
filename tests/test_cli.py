@@ -128,7 +128,7 @@ class CliTests(unittest.TestCase):
         for flag in (["version"], ["--version"], ["-V"]):
             result = run_cli(flag)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertEqual(result.stdout.strip(), "1.1.1")
+            self.assertEqual(result.stdout.strip(), "1.2.0")
 
 
 if __name__ == "__main__":
