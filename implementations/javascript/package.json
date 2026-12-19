@@ -1,0 +1,16 @@
+{
+  "name": "proof-carrying-actions-js",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript implementation of Proof-Carrying Actions v1.",
+  "license": "Apache-2.0",
+  "bin": {
+    "pca-js": "bin/pca.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

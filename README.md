@@ -22,8 +22,9 @@ agent action + host context
 ## Status
 
 - **Version:** 0.1.0 reference implementation.
-- **Runtime:** Python 3.9 or newer, standard library only.
-- **Formal proof:** not yet. This release is a precise specification, a working engine, and a conformance suite. Formal verification is a roadmap item. See [formal/PROOF_OBLIGATIONS.md](formal/PROOF_OBLIGATIONS.md).
+- **Runtimes:** Python 3.9 or newer with the standard library, and an independent Node.js 20 or newer implementation with no dependencies.
+- **Conformance:** both implementations pass the same 44 decision vectors and 4 canonical JSON digest samples. Their full decisions, including digests, match for every vector.
+- **Formal proof:** not yet. This release is a precise specification, working engines, and a conformance suite. Formal verification is a roadmap item. See [formal/PROOF_OBLIGATIONS.md](formal/PROOF_OBLIGATIONS.md).
 
 The name "Proof-Carrying Actions" describes the design: decisions bind to content digests, receipts form a hash chain, and the core is small enough to prove. The current release does not claim a machine-checked proof.
 
@@ -74,6 +75,19 @@ A denied decision looks like this (digests shortened):
 ```
 
 An `ask` decision also returns an `approval_request` digest. It binds the action, context and policy together, so a human approval cannot silently apply to a different action.
+
+### JavaScript implementation
+
+```sh
+cd implementations/javascript
+node --test
+node bin/pca.js check \
+  --policy ../../examples/policy.json \
+  --action ../../examples/action_deny.json \
+  --context ../../examples/context_dev.json
+```
+
+See [implementations/javascript/README.md](implementations/javascript/README.md) for CLI usage and limits.
 
 ### Optional install
 
@@ -168,11 +182,12 @@ See [SECURITY.md](SECURITY.md) for reporting bugs.
 
 ```text
 pca/                     Reference Python package and CLI
+implementations/         Independent implementations in other languages
 spec/v1.md               Normative version 1 specification
 spec/conformance/        Portable test vectors
 formal/                  Proof obligations and verification roadmap
 examples/                Starter policy, actions, contexts and requests
-tests/                   Unit, CLI, ledger and conformance tests
+tests/                   Python unit, CLI, ledger and conformance tests
 ```
 
 ## Development
@@ -180,9 +195,12 @@ tests/                   Unit, CLI, ledger and conformance tests
 ```sh
 python3 -m compileall -q pca tests
 python3 -m unittest discover -s tests -v
+
+cd implementations/javascript
+node --test
 ```
 
-There are no third-party runtime dependencies. CI runs the suite on Linux, macOS and Windows with multiple Python versions.
+There are no third-party runtime dependencies. CI runs both suites on Linux, macOS and Windows with multiple runtime versions.
 
 ## Contributing
 
@@ -190,7 +208,7 @@ Ideas, policy examples, adapters, independent implementations and proof work are
 
 Useful starting points:
 
-- Write a second implementation in Rust, TypeScript, Go or another language and run `spec/conformance/vectors.json`.
+- Add an implementation in Rust, Go or another language and run `spec/conformance/vectors.json`.
 - Create adapters for agent tool calls, MCP tools, CI systems or desktop automation.
 - Help formalize the pure decision function and its proof obligations.
 - Design signed receipts and approval binding.

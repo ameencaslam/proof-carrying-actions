@@ -5,7 +5,7 @@ Thanks for helping. This project aims to stay small, portable and honest about w
 ## Ways to help
 
 - Add or improve conformance vectors in `spec/conformance/vectors.json`.
-- Write an independent implementation in another language.
+- Improve one of the existing implementations or add another language.
 - Build adapters that turn tool calls into PCA actions.
 - Improve the specification, examples or documentation.
 - Work on proof obligations in `formal/`.
@@ -14,7 +14,7 @@ Thanks for helping. This project aims to stay small, portable and honest about w
 ## Development rules
 
 - Keep the v1 format independent of any one product, operating system or language.
-- Do not add third-party runtime dependencies to the Python reference package unless discussed in an issue first.
+- Do not add third-party runtime dependencies to the Python or JavaScript implementations unless discussed in an issue first.
 - Update the spec when behavior changes.
 - Add tests for every new operator, validation rule or decision path.
 - Keep denials deterministic and fail closed on invalid input.
@@ -29,6 +29,9 @@ Thanks for helping. This project aims to stay small, portable and honest about w
 ```sh
 python3 -m compileall -q pca tests
 python3 -m unittest discover -s tests -v
+
+cd implementations/javascript
+node --test
 ```
 
 4. Update `spec/v1.md` and `spec/conformance/vectors.json` when behavior changes.
